@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THE ULTIMATE WORLD OF GORILLA — смотреть на YouTube</title>
+<meta property="og:title" content="THE ULTIMATE WORLD OF GORILLA">
+<meta property="og:description" content="Смотреть на YouTube">
+<meta property="og:image" content="https://img.youtube.com/vi/nd3D8TT-VwI/maxresdefault.jpg">
+<style>
+  html,body{margin:0;height:100%;background:#0b0b0b;color:#fff;font-family:-apple-system,system-ui,sans-serif}
+  .w{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;padding:24px;box-sizing:border-box;text-align:center}
+  img{width:100%;max-width:520px;border-radius:14px}
+  a.b{display:block;width:100%;max-width:520px;padding:18px 0;border-radius:14px;background:#ff0033;color:#fff;font-size:20px;font-weight:700;text-decoration:none}
+  a.s{color:#aaa;font-size:15px}
+</style>
+</head>
+<body>
+<div class="w">
+  <img id="t" alt="">
+  <a class="b" id="app" href="#">▶ Открыть в приложении YouTube</a>
+  <a class="s" id="web" href="#">или открыть в браузере</a>
+</div>
+<script>
+// Одна страница на все видео: ?v=<id видео>. Без параметра — серия 1.
+// iOS: схема youtube:// (Instagram спросит «Открыть в YouTube?»), Android: intent с запасной ссылкой.
+var v = (new URLSearchParams(location.search).get("v") || "nd3D8TT-VwI").replace(/[^\w-]/g, "");
+var web = "https://www.youtube.com/watch?v=" + v;
+var ua = navigator.userAgent;
+var app = /android/i.test(ua)
+  ? "intent://www.youtube.com/watch?v=" + v + "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" + encodeURIComponent(web) + ";end"
+  : /iphone|ipad|ipod/i.test(ua) ? "youtube://www.youtube.com/watch?v=" + v : web;
+document.getElementById("t").src = "https://img.youtube.com/vi/" + v + "/maxresdefault.jpg";
+document.getElementById("app").href = app;
+document.getElementById("web").href = web;
+location.href = app;   // сразу пробуем открыть приложение; если не вышло — остаётся кнопка
+</script>
+</body>
+</html>
