@@ -19,17 +19,18 @@
 <div class="w">
   <img id="t" alt="">
   <a class="b" id="app" href="#">▶ Открыть в приложении YouTube</a>
-  <a class="s" id="web" href="#">или открыть в браузере</a>
+  <a class="s" id="web" href="#" target="_blank">или открыть в браузере</a>
 </div>
 <script>
 // Одна страница на все видео: ?v=<id видео>. Без параметра — серия 1.
-// iOS: схема youtube:// (Instagram спросит «Открыть в YouTube?»), Android: intent с запасной ссылкой.
+// iOS: vnd.youtube://ID — проверено 04.12 в Instagram на iPhone (iOS 18.7): сразу открывает видео без вопроса.
+// youtube://www.youtube.com/... спрашивает «Открыть?», x-safari-https не работает. Android: intent с запасной ссылкой.
 var v = (new URLSearchParams(location.search).get("v") || "nd3D8TT-VwI").replace(/[^\w-]/g, "");
 var web = "https://www.youtube.com/watch?v=" + v;
 var ua = navigator.userAgent;
 var app = /android/i.test(ua)
   ? "intent://www.youtube.com/watch?v=" + v + "#Intent;package=com.google.android.youtube;scheme=https;S.browser_fallback_url=" + encodeURIComponent(web) + ";end"
-  : /iphone|ipad|ipod/i.test(ua) ? "youtube://www.youtube.com/watch?v=" + v : web;
+  : /iphone|ipad|ipod/i.test(ua) ? "vnd.youtube://" + v : web;
 document.getElementById("t").src = "https://img.youtube.com/vi/" + v + "/maxresdefault.jpg";
 document.getElementById("app").href = app;
 document.getElementById("web").href = web;
