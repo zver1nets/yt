@@ -36,16 +36,10 @@ p{margin:0 0 12px;max-width:62ch}
 #lab #labOk{background:var(--jade);color:#0c1b1e;font-weight:700}
 #lab p{font-size:16px;color:var(--dim)}
 @media(max-width:700px){#menu.lab{align-items:flex-end}#menu.lab>div{max-width:none;max-height:58vh;padding:14px 16px}#code{height:180px}}
-#quiz{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:#0c1b1e99;overflow:auto}
-#quiz>div{width:100%;max-width:560px;background:#fff4e6;color:#1b2122;border-radius:10px;padding:22px;text-align:center}
-#quiz h2{font:400 26px/1.15 Forum,Georgia,serif;margin:0 0 10px}
-#qq{font-size:22px;font-weight:700;margin:0 auto 6px}#qshow{font-size:44px;line-height:1.2;font-weight:700;color:#b8322a;margin:0 0 14px;overflow-wrap:anywhere}
-#qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-#qopts button{border:0;border-radius:8px;min-height:72px;font-size:32px;font-weight:700;background:#2f62ad;color:#fff}
-#qopts button:disabled{cursor:default;opacity:.45}#qopts button.ok{background:#1f7a48;opacity:1}#qopts button.no{background:#a5341d;opacity:1}
-#qmsg{min-height:30px;margin:12px auto 0;font-size:19px;font-weight:700}
-#quiz .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}#quiz .row button{border:0;border-radius:8px;min-height:48px;padding:8px 22px;margin-top:10px;background:#1b2122;color:#fff;font-weight:700}
-#quiz button:focus-visible{outline-color:#1b2122}
+#chal{position:fixed;inset:0;pointer-events:none;text-align:center;color:#17324a;padding:14px 64px}
+#chal h2{font:400 clamp(28px,5vw,42px)/1.1 Forum,Georgia,serif;margin:0}
+#cprog{font-size:38px;line-height:1.2;color:#d9302c;letter-spacing:4px}#cmsg{font-size:21px;font-weight:700;margin:2px auto}
+#cpause{position:absolute;top:8px;right:8px;pointer-events:auto;min-width:44px;height:44px;border:0;border-radius:6px;padding:0 12px;background:#17324a;color:#fff;font-size:15px}
 #boss{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(560px,62vw);text-align:center;font:400 20px/1.3 Forum,serif}
 #boss i{background:var(--red)}
 #pause{position:absolute;top:8px;right:8px;pointer-events:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:6px;background:#0c1b1ecc;font-size:15px}
@@ -73,11 +67,7 @@ p{margin:0 0 12px;max-width:62ch}
   <div id="stick" hidden><i></i></div><div id="abil"></div>
   <button id="pause">Пауза</button>
 </div>
-<div id="quiz" role="dialog" aria-labelledby="qt" hidden><div>
-  <h2 id="qt">Ответь правильно, и герой встанет!</h2>
-  <p id="qq"></p><p id="qshow"></p><div id="qopts"></div><p id="qmsg" role="status"></p>
-  <div class="row"><button id="qsay" hidden>Прочитать вслух</button><button id="qnext" hidden>Дальше</button></div>
-</div></div>
+<div id="chal" hidden><h2 id="ct"></h2><div id="cprog"></div><p id="cmsg" role="status"></p><button id="cpause">Пауза</button></div>
 <div class="panel" id="menu"><div id="main">
   <h1 id="mt">Рейд на троих</h1>
   <p id="mp">Один босс, трое в группе, напарниками управляют боты. Клоун замахивается мишкой одинаково перед любым ударом, и только Носитель знает, куда он придётся.</p>
@@ -207,8 +197,9 @@ const PAL={волосы:{чёрные:'#1c1716',каштановые:'#5a3320',�
   бант:{красный:'#c4281f',синий:'#2f62ad',зелёный:'#2f8a55',розовый:'#f27fb0',золотой:'#ffc23d'},
   шляпа:{нет:'',соломенная:'#d2a95c',красная:'#b8322a',синяя:'#2f62ad',розовая:'#f27fb0',чёрная:'#2a2d33'}};
 const HAIR=['каре','хвостики','коса','длинные'];
-const LOOK0={имя:'Герой',волосы:'каштановые',причёска:'каре',глаза:'карие',кожа:'светлая',кофта:'синяя',бант:'золотой',шляпа:'соломенная',улыбка:1,сила:1,босс:'Клоун Бублик',скорость:1,вопросы:1};
-const NUM={улыбка:[0,2],сила:[.5,3],скорость:[.5,1.5],вопросы:[1,4]};
+const LOOK0={имя:'Герой',волосы:'каштановые',причёска:'каре',глаза:'карие',кожа:'светлая',кофта:'синяя',бант:'золотой',шляпа:'соломенная',улыбка:1,сила:1,босс:'Клоун Бублик',скорость:1,испытание:'разные'};
+const NUM={улыбка:[0,2],сила:[.5,3],скорость:[.5,1.5]};
+const CHAL=['разные','паркур','мячики','батут'],LIST={причёска:HAIR,испытание:CHAL};
 let look0={...LOOK0};
 const toCode=o=>Object.keys(LOOK0).map(k=>k+' = '+(k in NUM?o[k]:'"'+o[k]+'"')).join('\n');
 function parse(text){ // маленький язык: имя = значение. Ничего не выполняет, только читает
@@ -219,8 +210,8 @@ function parse(text){ // маленький язык: имя = значение.
     if(!(k in LOOK0))return{err:`Строка ${n}: я не знаю команду «${k}»`};
     if(k in NUM){const x=Number(v.replace(',','.')),[a,b]=NUM[k];if(v===''||!(x>=a&&x<=b))return{err:`Строка ${n}: ${k} — это число от ${a} до ${b}`};o[k]=x}
     else if(k==='имя'||k==='босс'){if(!v||v.length>16)return{err:`Строка ${n}: ${k} — от 1 до 16 букв`};o[k]=v}
-    else{const w=v.toLowerCase().replace('черн','чёрн').replace('зелен','зелён').replace('темн','тёмн').replace('желт','жёлт'),l=k==='причёска'?HAIR:Object.keys(PAL[k]);
-      if(!l.includes(w)&&!(k!=='причёска'&&/^#[0-9a-f]{6}$/i.test(w)))return{err:`Строка ${n}: ${k} бывают: ${l.join(', ')}`};o[k]=w}}
+    else{const w=v.toLowerCase().replace('черн','чёрн').replace('зелен','зелён').replace('темн','тёмн').replace('желт','жёлт'),l=LIST[k]||Object.keys(PAL[k]);
+      if(!l.includes(w)&&!(!LIST[k]&&/^#[0-9a-f]{6}$/i.test(w)))return{err:`Строка ${n}: ${k} бывают: ${l.join(', ')}`};o[k]=w}}
   return{look:o}}
 const col=(k,o)=>PAL[k][o[k]]||o[k];
 const lids=[],kid=new T.Group(),head2=new T.Group();heroes.clean.body.add(kid);kid.add(head2);head2.position.y=1.72;head2.scale.setScalar(.36);
@@ -262,10 +253,11 @@ function tone(f,dur,type='sine',vol=.12,pan=0,to=f){if(!AC)return;const t=AC.cur
 
 /* ---------- Состояние боя ---------- */
 const TITLE={clean:'Чистый',hunter:'Охотник',carrier:'Носитель'};
-let G=null,yaw=0,pitch=.3,lookT=9,shake=0,locked=false,log={};
+let C=null,G=null,yaw=0,pitch=.3,lookT=9,shake=0,locked=false,log={};
 try{log=JSON.parse(localStorage.getItem('raid-proto')||'{}')}catch{}
 function hero(role,x,z){return{role,x,z,hp:CFG[role].hp,max:CFG[role].hp,down:false,face:Math.PI,dashT:0,dx:0,dz:0,cd:{},charges:2,chT:0,rev:0,smoke:0,thr:0,sv:0,swing:0,walk:0,held:{},g:heroes[role]}}
 function start(role){
+  C=null;
   if(G){for(const a of G.atk)scene.remove(a.g);for(const m of G.marks)scene.remove(m.g)}
   const clean=hero('clean',-2.4,12),hunter=hero('hunter',0,13),carrier=hero('carrier',2.4,14),team=[clean,hunter,carrier],me=team.find(p=>p.role===role);
   G={role,clean,hunter,carrier,team,me,bots:team.filter(p=>p!==me),t:0,over:false,auto:false,
@@ -296,8 +288,8 @@ function spawn(delay=0,fake=false){
   a.g=new T.Group();const m=new T.Mesh(geo,a.m);m.rotation.x=-Math.PI/2;if(type==='lane')m.position.z=20;
   a.g.add(m);a.g.position.set(a.x,.09+G.atk.length*.02,a.z);a.g.rotation.y=Math.atan2(a.dx,a.dz);scene.add(a.g);G.atk.push(a)}
 function hurt(p,a){if(p.down||p===G.me&&G.shield>0)return;p.hp-=CFG.boss.damage;if(p===G.me){G.hits++;$('hurt').style.opacity=.9;say('Тебя задело: '+NAMES[a.type],1.8)}
-  if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;if(p===G.me){G.qWait=.9;G.failed=false}const n=TITLE[p.role];
-    say(p===G.me?'Ты упал! Сейчас будет вопрос.':n+(p.role==='carrier'?' упал, группа ослепла!':' упал!')+(G.revives?' Подними его: E':' Подъёмов больше нет.'),3)}}
+  if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;if(p===G.me){G.qWait=.9}const n=TITLE[p.role];
+    say(p===G.me?'Ты упал! Допрыгай обратно в бой!':n+(p.role==='carrier'?' упал, группа ослепла!':' упал!')+(G.revives?' Подними его: E':' Подъёмов больше нет.'),3)}}
 function stepBoss(dt){
   const b=G.boss,ph=b.hp<CFG.boss.hp/2?1:0;if(b.open>0){b.open-=dt;if(b.open<=0)b.crack=Math.atan2(G.hunter.x-b.x,G.hunter.z-b.z)+rnd(-1.7,1.7)}b.slam=Math.max(0,b.slam-dt*2.5);
   if(ph&&!b.ph){b.ph=1;say(G.role==='carrier'?'Босс лжёт тебе: бледно-голубые видения ненастоящие':'Босс разъярён: удары идут парами',4)}
@@ -396,11 +388,11 @@ const bot=p=>({clean:botClean,hunter:botHunter,carrier:botCarrier})[p.role](p);
 /* ---------- Ввод ---------- */
 const keys={},ui={},tapped={},stick={id:null,x:0,z:0},look={id:null};let mouse={a:false,b:false},edge=0;
 const KEY={KeyJ:'a',KeyK:'b',KeyQ:'c',KeyF:'d',Space:'dash',KeyE:'use'};
-addEventListener('keydown',e=>{if(!$('quiz').hidden){const b=$('qopts').children[+e.key-1];if(b&&!e.repeat)b.click();return}if(!G||!$('menu').hidden)return;keys[e.code]=true;if(KEY[e.code])tapped[KEY[e.code]]=true;if(e.code==='KeyP'||e.code==='Escape')pause();if(/Space|Arrow/.test(e.code))e.preventDefault()});
+addEventListener('keydown',e=>{if(!G||!$('menu').hidden)return;if(C&&!e.repeat&&/Space|KeyW|ArrowUp|KeyJ|Enter/.test(e.code))C.press=.16;keys[e.code]=true;if(KEY[e.code])tapped[KEY[e.code]]=true;if(e.code==='KeyP'||e.code==='Escape')pause();if(/Space|Arrow/.test(e.code))e.preventDefault()});
 addEventListener('keyup',e=>keys[e.code]=false);
 const cv=$('c');
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-cv.addEventListener('pointerdown',e=>{if(!playing())return;
+cv.addEventListener('pointerdown',e=>{if(C&&$('menu').hidden){C.press=.16;C.side=locked?0:e.clientX<innerWidth/2?-1:1;C.pid=e.pointerId;return}if(!playing())return;
   if(e.pointerType==='mouse'){if(!locked)grab();{const k=e.button===2?'b':'a';mouse[k]=tapped[k]=true}return}
   cv.setPointerCapture(e.pointerId);
   if(e.clientX<innerWidth*.45&&stick.id===null){Object.assign(stick,{id:e.pointerId,ox:e.clientX,oy:e.clientY,x:0,z:0});const s=$('stick');s.hidden=false;s.style.left=e.clientX+'px';s.style.top=e.clientY+'px';s.firstChild.style.transform=''}
@@ -409,7 +401,7 @@ cv.addEventListener('pointermove',e=>{
   if(e.pointerType==='mouse')return;
   if(e.pointerId===stick.id){let x=(e.clientX-stick.ox)/50,y=(e.clientY-stick.oy)/50,l=Math.max(1,hyp(x,y));stick.x=x/l;stick.z=y/l;$('stick').firstChild.style.transform=`translate(${stick.x*38}px,${stick.z*38}px)`}
   if(e.pointerId===look.id){turn((e.clientX-look.x)*.006,(e.clientY-look.y)*.005);look.x=e.clientX;look.y=e.clientY}});
-const lift=e=>{if(e.pointerId===stick.id){stick.id=null;stick.x=stick.z=0;$('stick').hidden=true}if(e.pointerId===look.id)look.id=null};
+const lift=e=>{if(C&&e.pointerId===C.pid)C.side=0;if(e.pointerId===stick.id){stick.id=null;stick.x=stick.z=0;$('stick').hidden=true}if(e.pointerId===look.id)look.id=null};
 cv.addEventListener('pointerup',lift);cv.addEventListener('pointercancel',lift);
 addEventListener('mouseup',e=>mouse[e.button===2?'b':'a']=false);
 addEventListener('mousemove',e=>{if(!playing())return;if(e.sourceCapabilities&&e.sourceCapabilities.firesTouchEvents)return;turn(e.movementX*.0026,e.movementY*.0022);
@@ -417,10 +409,10 @@ addEventListener('mousemove',e=>{if(!playing())return;if(e.sourceCapabilities&&e
 document.addEventListener('mouseleave',()=>edge=0);
 function turn(x,y){yaw-=x;pitch=clamp(pitch+y,.06,1.15);if(Math.abs(x)>.001)lookT=0}
 function grab(){try{const r=cv.requestPointerLock&&cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch{}}
-document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&playing())pause()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing())pause()});
+document.addEventListener('pointerlockchange',()=>{const was=locked;locked=document.pointerLockElement===cv;if(was&&!locked&&active())pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&active())pause()});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false;mouse={a:false,b:false}});
-const playing=()=>G&&!G.over&&$('menu').hidden&&$('quiz').hidden;
+const playing=()=>G&&!G.over&&$('menu').hidden&&!C,active=()=>playing()||!!C&&$('menu').hidden;
 const ray=new T.Vector3(),aim={x:0,z:0};
 function readAim(){cam.getWorldDirection(ray);let k=ray.y<-.01?-cam.position.y/ray.y:60;k=Math.min(k,60);aim.x=cam.position.x+ray.x*k;aim.z=cam.position.z+ray.z*k;const d=hyp(aim.x,aim.z);if(d>CFG.arena){aim.x*=CFG.arena/d;aim.z*=CFG.arena/d}return aim}
 function human(){const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.z,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+stick.x,s=Math.sin(yaw),c=Math.cos(yaw);
@@ -448,83 +440,110 @@ function hud(dt){const me=G.me,al=near1(me,G.bots.filter(p=>p.down));
     if(v3.z>1||Math.abs(x)>.95||Math.abs(y)>.95){show=true;const m=Math.max(Math.abs(x),Math.abs(y))||1;x=x/m*.84;y=y/m*.7;ar.style.transform=`translate(${(x+1)/2*innerWidth}px,${(1-y)/2*innerHeight}px) rotate(${Math.atan2(-y,x)}rad)`}}
   ar.hidden=!show}
 function results(){for(const [r,id] of [['clean','rClean'],['hunter','rHunter'],['carrier','rCarrier']]){const w=log[r];$(id).textContent=w?` Лучшее время: ${w} с.`:''}}
-function open(title,text,res){$('mt').textContent=title;$('mp').textContent=text;$('resume').hidden=!res;$('menu').hidden=false;$('hud').hidden=true;results();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;mouse={a:false,b:false}}
-/* ---------- Вопросы: ответил верно — герой встаёт ---------- */
-const int=(a,b)=>a+Math.floor(Math.random()*(b-a+1)),one=l=>l[int(0,l.length-1)],mix=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
-function nums(a,far=3){const o=new Set([a]);while(o.size<4){const x=a+int(-far,far);if(x>=0)o.add(x)}return[...o]}
-const Q={ // уровень: список вопросов. Можно добавлять свои
-  1:[()=>{const n=int(1,6);return{q:'Сколько здесь звёзд?',show:'★'.repeat(n),a:n,o:nums(n)}},
-     ()=>{const a=int(1,3),b=int(1,2);return{q:'Сколько будет?',show:`${a} + ${b}`,a:a+b,o:nums(a+b)}},
-     ()=>{const l=mix([1,2,3,4,5,6,7,8,9]).slice(0,4);return{q:'Какое число самое большое?',show:'',a:Math.max(...l),o:l}},
-     ()=>{const [a,b,c,d]=mix(['●','▲','■','★']);return{q:'Что идёт дальше?',show:`${a} ${b} ${a} ${b} ${a} ?`,a:b,o:[a,b,c,d]}}],
-  2:[()=>{const a=int(2,6),b=int(1,10-a);return{q:'Сколько будет?',show:`${a} + ${b}`,a:a+b,o:nums(a+b)}},
-     ()=>{const a=int(3,10),b=int(1,a);return{q:'Сколько будет?',show:`${a} − ${b}`,a:a-b,o:nums(a-b)}},
-     ()=>{const a=int(1,6);return{q:'Какое число дальше?',show:`${a}, ${a+1}, ${a+2}, ?`,a:a+3,o:nums(a+3)}},
-     ()=>{const n=int(2,4);return{q:'Робот делает шаг на каждую стрелку. Сколько шагов он сделает?',show:'→'.repeat(n)+'↑'.repeat(2),a:n+2,o:nums(n+2)}}],
-  3:[()=>{const a=int(5,12),b=int(3,8);return{q:'Сколько будет?',show:`${a} + ${b}`,a:a+b,o:nums(a+b)}},
-     ()=>{const a=int(11,20),b=int(2,9);return{q:'Сколько будет?',show:`${a} − ${b}`,a:a-b,o:nums(a-b)}},
-     ()=>{const a=int(1,8),b=int(1,8);return{q:'Какое число спряталось?',show:`${a} + ? = ${a+b}`,a:b,o:nums(b)}},
-     ()=>{const a=int(1,5),b=int(1,4);return{q:'Чему теперь равна сила?',show:`сила = ${a} + ${b}`,a:a+b,o:nums(a+b)}}],
-  4:[()=>{const a=int(2,9),b=int(2,9);return{q:'Сколько будет?',show:`${a} × ${b}`,a:a*b,o:nums(a*b,6)}},
-     ()=>{const a=int(20,60),b=int(11,39);return{q:'Сколько будет?',show:`${a} + ${b}`,a:a+b,o:nums(a+b,10)}},
-     ()=>{const a=int(1,5),d=int(2,5);return{q:'Какое число дальше?',show:[0,1,2].map(i=>a+d*i).join(', ')+', ?',a:a+d*3,o:nums(a+d*3)}},
-     ()=>{const n=int(2,5),k=int(2,4);return{q:`Команда «прыгни ${k} раза» повторилась ${n} раз. Сколько всего прыжков?`,show:'',a:n*k,o:nums(n*k)}}]};
-let qAdd=0,qBase=0,qRow=0,qNow=null,qLast='';
-function ask(level){let x;do x=one(Q[level])();while(x.q+x.show===qLast);qLast=x.q+x.show;x.o=mix(x.o);return x}
-function voice(){try{return speechSynthesis.getVoices().find(v=>/^ru/i.test(v.lang))}catch{}}
-function openQuiz(){
-  const base=Math.round(look0.вопросы);if(base!==qBase){qBase=base;qAdd=0;qRow=0}
-  qNow=ask(clamp(base+qAdd,1,4));for(const l of [keys,ui,tapped])for(const k in l)delete l[k];mouse={a:false,b:false};edge=0;stick.id=look.id=null;stick.x=stick.z=0;$('stick').hidden=true;
-  $('qq').textContent=qNow.q;$('qshow').textContent=qNow.show;$('qshow').hidden=!qNow.show;$('qmsg').textContent='';$('qnext').hidden=true;$('qsay').hidden=!voice();
-  const box=$('qopts');box.textContent='';for(const v of qNow.o){const b=document.createElement('button');b.textContent=v;b.onclick=()=>answer(b,v);box.append(b)}
-  $('quiz').hidden=false;if(document.pointerLockElement)document.exitPointerLock()}
-function answer(b,v){const ok=v===qNow.a;for(const x of $('qopts').children){x.disabled=true;if(x.textContent===String(qNow.a))x.classList.add('ok')}
-  try{speechSynthesis.cancel()}catch{}
-  if(ok){G.right++;if(++qRow>=2){qRow=0;qAdd=Math.min(qAdd+1,4-qBase)}[523,659,784].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.15),i*110))}
-  else{b.classList.add('no');qRow=0;qAdd=Math.max(qAdd-1,1-qBase);tone(220,.3,'sine',.1,0,170)}
-  $('qmsg').textContent=ok?one(['Правильно!','Молодец!','Здорово!'])+' '+TITLE[G.role]+' снова в бою!':'Почти! Правильный ответ: '+qNow.a+'. Сейчас попробуем ещё раз.';
-  const n=$('qnext');n.textContent=ok?'В бой!':'Дальше';n.hidden=false;n.focus();
-  n.onclick=()=>{n.onclick=null;$('quiz').hidden=true;const me=G.me;G.failed=!ok;
-    if(ok){me.down=false;me.rev=0;me.hp=Math.round(me.max*.7);G.shield=3;say('Щит на 3 секунды, вперёд!',2)}else{G.qWait=3;say('Держись, скоро новый вопрос',2.5)}
-    if(matchMedia('(pointer:fine)').matches)grab()}}
-$('qsay').onclick=()=>{try{const u=new SpeechSynthesisUtterance(qNow.q+' '+(qNow.show&&/[0-9]/.test(qNow.show)?qNow.show.replace('−','минус').replace('+','плюс').replace('×','умножить на').replace('?',' сколько ').replace('=','равно'):''));u.lang='ru-RU';u.voice=voice();speechSynthesis.cancel();speechSynthesis.speak(u)}catch{}};
-voice(); // браузер подгружает голоса заранее
+function open(title,text,res){$('mt').textContent=title;$('mp').textContent=text;$('resume').hidden=!res;$('menu').hidden=false;$('hud').hidden=$('chal').hidden=true;results();if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;mouse={a:false,b:false}}
+/* ---------- Испытания: допрыгал — герой встаёт ---------- */
+const SX=400,stage=new T.Group();stage.position.x=SX;scene.add(stage);
+const gBox=new T.BoxGeometry(1,1,1),gBall=new T.SphereGeometry(1,20,14),gCone=new T.ConeGeometry(1,1,7),gStar=(()=>{const sh=new T.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,q=i%2?.22:.5;sh[i?'lineTo':'moveTo'](Math.cos(a)*q,Math.sin(a)*q)}return new T.ExtrudeGeometry(sh,{depth:.14,bevelEnabled:false})})();
+const grass=toy('#5cc05a',.1),soil=toy('#9a6a43',.1),cloudM=toy('#ffffff',.5),starM=toy('#ffc928',.5);
+const put=(g,m,x,y,z,a=1,b=a,c=a,par=stage)=>{const o=mesh(g,m,x,y,z,par,false);o.scale.set(a,b,c);return o};
+const NIGHT=scene.background.clone(),DAY=new T.Color('#9fdcf5');
+function island(x0,x1,y){put(gBox,grass,(x0+x1)/2,y-.2,0,x1-x0,.4,3.4);put(gBox,soil,(x0+x1)/2,y-.75,0,(x1-x0)*.94,.7,3);const c=put(gCone,soil,(x0+x1)/2,y-2,0,(x1-x0)*.42,1.9,1.4);c.rotation.x=Math.PI;
+  for(let x=x0+.6;x<x1-.4;x+=1.7){const z=-1.2+rnd(-.2,.2);put(gBall,grass,x,y+.15,z,.06,.2,.06);put(gBall,[cRed,cYel,cPnk][Math.random()*3|0],x,y+.38,z,.13)}}
+const JUMP=matchMedia('(pointer:coarse)').matches?'Нажми на экран':'Пробел';
+const CTEXT={паркур:['Паркур!',`Беги к флажку! ${JUMP}: прыжок, ещё раз: выше!`],мячики:['Берегись мячиков!',`Перепрыгни пять штук! ${JUMP}: прыжок.`],батут:['Батут!',`Поймай пять звёзд! ${matchMedia('(pointer:coarse)').matches?'Держи палец слева или справа.':'Стрелки или A и D: влево и вправо.'}`]};
+let lastCh='';
+function openChal(){
+  let m=look0.испытание;if(m==='разные'){const l=CHAL.slice(1).filter(x=>x!==lastCh);m=l[Math.random()*l.length|0]}lastCh=m;
+  for(const l of [keys,ui,tapped])for(const k in l)delete l[k];mouse={a:false,b:false};edge=0;stick.id=look.id=null;stick.x=stick.z=0;$('stick').hidden=true;
+  stage.clear();C={mode:m,x:0,y:0,vy:0,air:0,jumps:0,press:0,side:0,t:0,wait:1.3,got:0,need:5,miss:0,done:0,hurt:0,squash:0,spin:0,objs:[],isl:[],next:.3,k:1+Math.min(.3,G.right*.06),camY:0};
+  for(let i=0;i<16;i++){const x=rnd(-14,60),y=rnd(-7,9),z=rnd(-26,-9);for(const [a,b,q] of [[0,0,1.2],[1.1,-.2,.9],[-1.1,-.25,.8]])put(gBall,cloudM,x+a,y+b,z,q,q*.7,q*.7)}
+  if(m==='паркур'){let x=-5,y=0;for(let i=0;i<6;i++){const w=i?rnd(5,7):11;C.isl.push({a:x,b:x+w,y});island(x,x+w,y);
+      if(i)for(const d of [-.7,.7])C.objs.push({kind:'star',x:x+w/2+d,y:y+1.3,o:put(gStar,starM,x+w/2+d,y+1.3,0,.8)});x+=w+rnd(1.8,2.6);y+=rnd(-.6,.7)}
+    const e=C.isl[5];C.goal=e.b-1.6;put(gBox,cWht,C.goal,e.y+1.6,-.8,.12,3.2,.12);put(gBox,cRed,C.goal+.75,e.y+2.7,-.8,1.4,.9,.08);C.need=5}
+  if(m==='мячики'){C.isl.push({a:-12,b:16,y:0});island(-12,16,0)}
+  if(m==='батут'){C.isl.push({a:-5,b:5,y:0});put(gBox,cBlu,0,-.12,0,10,.22,3);put(gBox,cBlk,0,0,0,9.2,.05,2.4);for(const x of [-4.8,4.8])for(const z of [-1.3,1.3])put(gBox,cRed,x,-.9,z,.2,1.6,.2)}
+  $('ct').textContent=CTEXT[m][0];$('cmsg').textContent=CTEXT[m][1];$('hud').hidden=true;$('chal').hidden=false;prog()}
+function prog(){$('cprog').textContent='★'.repeat(C.got)+'☆'.repeat(Math.max(0,C.need-C.got))}
+function plus(){C.got++;prog();tone(660+C.got*70,.2,'triangle',.14,0,900+C.got*70)}
+function oops(t){C.miss++;C.hurt=.6;$('cmsg').textContent=t;tone(700,.25,'sine',.1,0,260)}
+function stepChal(dt){const c=C;c.t+=dt;c.hurt=Math.max(0,c.hurt-dt);c.squash=Math.max(0,c.squash-dt*5);
+  if(c.done){c.done+=dt;c.vy-=26*dt;c.y+=c.vy*dt;const f=c.floor||0;if(c.y<f){c.y=f;c.vy=7}if(c.done>1.7)endChal();return}
+  if(c.wait>0){c.wait-=dt;c.press=0;return}
+  c.press=Math.max(0,c.press-dt);
+  const here=c.isl.find(i=>c.x>i.a-.25&&c.x<i.b+.25),prev=c.y,dir=clamp((keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+c.side,-1,1);
+  if(c.mode==='паркур')c.x+=4.6*c.k*dt;
+  if(c.mode==='батут')c.x=clamp(c.x+dir*5*dt,-4.4,4.4);c.dir=dir;
+  c.vy-=(c.mode==='батут'?20:26)*dt;c.y+=c.vy*dt;c.air+=dt;
+  if(here&&c.vy<=0&&prev>=here.y-.35&&c.y<=here.y){c.y=here.y;if(c.air>.2)c.squash=1;
+    if(c.mode==='батут'){c.vy=c.press>0?12.5:11;c.press=0;c.air=.21;c.spin=1;tone(180,.18,'sine',.1,0,380)}else{c.vy=0;c.air=0;c.jumps=0}}
+  if(c.mode!=='батут'&&c.press>0){const first=c.jumps===0&&c.air<.14;if(first||c.jumps<2){c.vy=first?10:9;c.jumps=first?1:2;c.air=.2;c.press=0;if(c.jumps===2)c.spin=1;tone(330,.18,'triangle',.1,0,620)}}
+  c.spin=Math.max(0,c.spin-dt*1.8);
+  if(c.mode==='паркур'){
+    if(c.y<(c.last?c.last.y:0)-6){const i=c.last||c.isl[0];c.x=i.a+.8;c.y=i.y+3.5;c.vy=0;c.jumps=1;oops('Ой! Облачко вернуло тебя назад. Ещё разок!')}
+    else if(here&&c.vy===0)c.last=here;
+    for(const s of c.objs)if(!s.got&&hyp(s.x-c.x,s.y-c.y-.9)<1){s.got=true;s.o.visible=false;if(c.got<c.need)plus()}
+    if(c.x>=c.goal&&c.vy===0)win()}
+  if(c.mode==='мячики'){c.next-=dt;if(c.next<=0){c.next=rnd(1.7,2.4)/c.k;const g=new T.Group();stage.add(g);
+      if(Math.random()<.4){const b=bear.clone();b.rotation.set(0,0,0);b.scale.setScalar(.36);b.position.set(0,-.65,0);g.add(b)}else{put(gBall,cRed,0,0,0,.55,.55,.55,g);put(gBall,cYel,0,0,0,.57,.57,.2,g);put(gBall,cBlu,0,0,0,.2,.57,.57,g)}
+      g.position.set(13,.6,0);c.objs.push({kind:'roll',x:13,o:g})}
+    for(const b of c.objs){b.x-=6*c.k*dt;b.o.position.set(b.x,b.hit?.6+Math.sin(Math.min(3.1,(c.t-b.hit)*4))*2.5:.6,b.hit?(c.t-b.hit)*3:0);b.o.rotation.z+=dt*9;
+      if(!b.hit&&!b.ok&&Math.abs(b.x-c.x)<.75&&c.y<.75){b.hit=c.t;oops('Бум! Ничего, прыгай чуть раньше.')}
+      if(!b.hit&&!b.ok&&b.x<c.x-1){b.ok=true;plus();if(c.got>=c.need){win();break}}}
+    c.objs=c.objs.filter(b=>b.x>-13||(stage.remove(b.o),false))}
+  if(c.mode==='батут'){let s=c.objs[0];if(!s){let x;do x=rnd(-4,4);while(Math.abs(x-c.x)<2);const y=rnd(1.8,3.4);s={x,y,o:put(gStar,starM,x,y,0,1.5)};c.objs.push(s)}
+    if(hyp(s.x-c.x,s.y-c.y-1)<1.05){stage.remove(s.o);c.objs=[];plus();if(c.got>=c.need)win()}}}
+function win(){C.done=.001;C.floor=(C.isl.find(i=>C.x>=i.a&&C.x<=i.b)||{y:0}).y;$('cmsg').textContent=C.miss?'Ура, получилось! Возвращаемся в бой!':'Ни одной ошибки! Полное здоровье!';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.25,'triangle',.15),i*110));
+  for(let i=0;i<40;i++){const o=put(gBox,[cRed,cYel,cBlu,cPnk][i%4],C.x,C.y+1.5,0,.16,.16,.05);C.conf=C.conf||[];C.conf.push({o,vx:rnd(-5,5),vy:rnd(4,11),vz:rnd(-2,3)})}}
+function endChal(){const me=G.me,clean=!C.miss;C=null;stage.clear();G.right++;me.down=false;me.rev=0;me.hp=clean?me.max:Math.round(me.max*.7);G.shield=3;me.g.scale.setScalar(1);
+  $('chal').hidden=true;$('hud').hidden=false;$('hurt').style.opacity=0;say('Щит на 3 секунды, вперёд!',2)}
+function drawChal(time,dt){const c=C,g=G.me.g,w=c.mode==='батут';scene.background=DAY;scene.fog.color.copy(DAY);moonL.position.set(14,22,30);
+  const run=!w&&!c.wait>0&&!c.done&&c.air<.05;c.ph=(c.ph||0)+dt*13;
+  g.position.set(SX+c.x,c.y+(run?Math.abs(Math.sin(c.ph))*.16:0),0);const face=c.done||c.wait>0?.25:w?(c.dir||0)*.9:Math.PI/2-.5;g.rotation.y+=(face-g.rotation.y)*Math.min(1,dt*12);
+  g.body.position.y=c.spin>0?.9:0;g.body.rotation.x=c.spin>0?0:c.hurt?Math.sin(time*40)*.12:run?.14:0;
+  if(c.spin>0&&!calm){const a=(1-c.spin)*6.283;g.body.rotation.x=a;g.body.position.set(0,.9-Math.cos(a)*.9,-Math.sin(a)*.9)}else g.body.position.set(0,0,0);
+  g.arm.rotation.set(c.air>.1||c.done?-1.9:-.5+Math.sin(c.ph)*.5,0,0);
+  const q=c.squash*.22,st=c.air>.1?.06:0;g.scale.set(1+q-st,1-q+st,1+q-st);
+  for(const s of c.objs)if(s.kind!=='roll')s.o.rotation.y=Math.sin(time*3+s.x)*.7;
+  for(const f of c.conf||[]){f.vy-=14*dt;f.o.position.x+=f.vx*dt;f.o.position.y+=f.vy*dt;f.o.position.z+=f.vz*dt;f.o.rotation.x+=dt*8;f.o.rotation.y+=dt*6}
+  c.camY+=((w?1:c.last?c.last.y:0)-c.camY)*Math.min(1,dt*3);const tall=innerWidth<innerHeight,D=tall?(w?14:11.5):(w?10:8.8),lx=w?0:c.x+(tall?1.7:2.8);
+  cam.position.set(SX+lx,c.camY+3.4,D);cam.lookAt(SX+lx,c.camY+(tall?1.6:2),0)}
 
 /* ---------- Мастерская ---------- */
-const QUESTS=['Задание: сделай волосы синими, а бант золотым.','Задание: поставь сила = 3 и сыграй за Чистого. Насколько быстрее падает босс?','Задание: поставь скорость = 0.5, сыграй, а потом 1.5. Что делает босс?','Задание: сделай ошибку нарочно и прочитай, что ответит программа.','Задание: придумай боссу смешное имя.','Задание: поставь вопросы = 2. Когда герой упадёт, примеры станут сложнее.','Задание: напиши волосы = "#ff00aa". Это код цвета. Попробуй свой.'];
+const QUESTS=['Задание: сделай волосы синими, а бант золотым.','Задание: поставь сила = 3 и сыграй за Чистого. Насколько быстрее падает босс?','Задание: поставь скорость = 0.5, сыграй, а потом 1.5. Что делает босс?','Задание: сделай ошибку нарочно и прочитай, что ответит программа.','Задание: придумай боссу смешное имя.','Задание: выбери любимое испытание: испытание = "паркур", "мячики" или "батут".','Задание: напиши волосы = "#ff00aa". Это код цвета. Попробуй свой.'];
 let quest=0;
 function apply(){const x=parse($('code').value),o=$('out');o.className=x.err?'bad':'';o.textContent=x.err||'Код работает! Привет, '+x.look.имя+'!';
   if(x.look){buildLook(x.look);try{localStorage.setItem('raid-hero',$('code').value)}catch{}}return !x.err}
 function lab(on){$('lab').hidden=!on;$('main').hidden=on;$('menu').classList.toggle('lab',on);if(on){$('quest').textContent=QUESTS[quest++%QUESTS.length];apply()}}
 $('code').value=toCode(LOOK0);try{let t=localStorage.getItem('raid-hero');if(t)t=t.replace('"Хозяин Урны"','"Клоун Бублик"'); // прежнее имя по умолчанию
-  if(t&&parse(t).look)$('code').value=/^\s*вопросы\s*=/m.test(t)?t:t.trimEnd()+'\nвопросы = 1'}catch{}
+  if(t){t=t.replace(/^\s*вопросы\s*=.*$/m,'испытание = "разные"');if(!/^\s*испытание\s*=/m.test(t))t=t.trimEnd()+'\nиспытание = "разные"'}
+  if(t&&parse(t).look)$('code').value=t}catch{}
 apply();$('code').oninput=apply;$('labOpen').onclick=()=>lab(true);$('labOk').onclick=()=>{if(apply())lab(false)};
 $('labReset').onclick=()=>{$('code').value=toCode(LOOK0);apply()};
 $('labRnd').onclick=()=>{const pick=l=>l[Math.random()*l.length|0],o={...look0};for(const k in PAL)if(k!=='кожа'&&k!=='глаза')o[k]=pick(Object.keys(PAL[k]));o.причёска=pick(HAIR);o.улыбка=pick([.5,1,1.5,2]);$('code').value=toCode(o);apply()};
 
-function pause(){if(playing())open('Пауза','Продолжи бой или начни заново за любую роль.',true)}
+function pause(){if(active())open('Пауза','Продолжи бой или начни заново за любую роль.',true)}
 function finish(win){G.over=true;const s=Math.round(G.t);if(win&&!(log[G.role]<=s)){log[G.role]=s;try{localStorage.setItem('raid-proto',JSON.stringify(log))}catch{}}
   const mine=G.role==='carrier'?[G.clean,G.hunter]:[G.me],sum=k=>mine.reduce((s,p)=>s+p[k],0),who=G.role==='carrier'?'Бойцы ушли':'Ты ушёл';
-  open(win?TITLE.clean+' и друзья победили!':'Группа пала',`Время: ${s} с. ${who} от опасных ударов: ${sum('sv')} из ${sum('thr')}. ${G.right?'Верных ответов: '+G.right+'. ':''}Меток: ${G.placed}, ударов в трещину: ${G.cracks}. ${win?'Теперь попробуй другую роль и сравни, где интереснее.':'У босса осталось '+Math.ceil(G.boss.hp/CFG.boss.hp*100)+'% здоровья.'}`,false)}
+  open(win?TITLE.clean+' и друзья победили!':'Группа пала',`Время: ${s} с. ${who} от опасных ударов: ${sum('sv')} из ${sum('thr')}. ${G.right?'Испытаний пройдено: '+G.right+'. ':''}Меток: ${G.placed}, ударов в трещину: ${G.cracks}. ${win?'Теперь попробуй другую роль и сравни, где интереснее.':'У босса осталось '+Math.ceil(G.boss.hp/CFG.boss.hp*100)+'% здоровья.'}`,false)}
 function begin(role){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}
-  for(const k in tapped)delete tapped[k];if(role)start(role);$('menu').hidden=true;$('hud').hidden=false;document.activeElement&&document.activeElement.blur();if(matchMedia('(pointer:fine)').matches)grab()}
-$('bClean').onclick=()=>begin('clean');$('bHunter').onclick=()=>begin('hunter');$('bCarrier').onclick=()=>begin('carrier');$('resume').onclick=()=>begin();$('pause').onclick=pause;results();
+  for(const k in tapped)delete tapped[k];if(role)start(role);$('menu').hidden=true;$('hud').hidden=!!C;$('chal').hidden=!C;document.activeElement&&document.activeElement.blur();if(matchMedia('(pointer:fine)').matches)grab()}
+$('bClean').onclick=()=>begin('clean');$('bHunter').onclick=()=>begin('hunter');$('bCarrier').onclick=()=>begin('carrier');$('resume').onclick=()=>begin();$('pause').onclick=$('cpause').onclick=pause;results();
 
 /* ---------- Цикл ---------- */
-// пока игрок лежит, он ещё может ответить и встать: проигрыш, только если он ошибся, а поднять его некому
-function lost(){const c=G.clean.down,h=G.hunter.down,k=G.carrier.down;
-  if(G.auto||!G.me.down)return c&&h&&(k||!G.revives);return c&&h&&k&&G.failed}
+// упавший игрок всегда может допрыгать обратно, поэтому, пока он лежит, бой не проигран
+function lost(){return(G.auto||!G.me.down)&&G.clean.down&&G.hunter.down&&(G.carrier.down||!G.revives)}
 function step(dt){G.t+=dt;
   const plan=G.team.map(p=>p===G.me&&!G.auto?human():bot(p));G.team.forEach((p,n)=>act(p,plan[n],dt));stepBoss(dt);
   for(const m of G.marks){m.life-=dt;m.age+=dt}G.marks=G.marks.filter(m=>m.life>0||(scene.remove(m.g),m.m.dispose(),m.g.children.forEach(c=>c.geometry.dispose()),false));
   if(G.boss.hp<=0)finish(true);else if(lost())finish(false);
-  G.shield=Math.max(0,G.shield-dt);if(!G.over&&!G.auto&&G.me.down&&(G.qWait-=dt)<=0)openQuiz()}
+  G.shield=Math.max(0,G.shield-dt);if(!G.over&&!G.auto&&G.me.down&&(G.qWait-=dt)<=0)openChal()}
 const bubble=mesh(new T.SphereGeometry(1.5,20,14),new T.MeshBasicMaterial({color:'#8df0c0',transparent:true,opacity:.28,depthWrite:false}),0,1.2,0,scene,false);bubble.visible=false;
 const aimRing=mesh(new T.RingGeometry(.9,1.15,28),new T.MeshBasicMaterial({color:'#8df0c0',transparent:true,opacity:.8,depthTest:false}),0,.14,0,scene,false);aimRing.rotation.x=-Math.PI/2;aimRing.visible=false;
 function draw(time,dt){
+  scene.background=NIGHT;scene.fog.color.copy(NIGHT);moonL.position.set(-18,30,-22);
   const g=G,b=g.boss,sees=g.role==='carrier'&&!g.me.down;
   for(const p of g.team){const o=p.g;o.position.set(p.x,0,p.z);let d=p.face-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);
-    o.body.rotation.x=p.down?-1.45:p.dashT>0?.45:0;o.body.position.y=p.down?.3:Math.abs(Math.sin(p.walk))*.1;
+    o.body.rotation.x=p.down?-1.45:p.dashT>0?.45:0;o.body.position.x=o.body.position.z=0;o.body.position.y=p.down?.3:Math.abs(Math.sin(p.walk))*.1;
     const k=p.swing>0?p.swing/p.sw0:0;if(o.chain){o.chain.visible=k>.15&&p.role==='hunter';const L=Math.max(1,dist(p,b)-2);o.chain.scale.z=L;o.chain.position.z=L/2}
     o.arm.rotation.set(p.role!=='carrier'?(k?-1.6+(1-k)*2.4:-.5):(k?-.7:0),p.role==='clean'&&k?(k-.5)*1.6:0,0)}
   const live=g.atk.filter(a=>!a.done),w=live.length?1-live[0].t/live[0].w:0;
@@ -553,16 +572,17 @@ addEventListener('resize',size);size();
 start('clean');G.clean.x=-2.6;G.clean.z=7;G.hunter.x=0;G.hunter.z=8.2;G.carrier.x=2.6;G.carrier.z=7.4;
 let last=performance.now(),mt=0;
 function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
-  if(playing()){step(dt);if(G.over);else hud(dt);draw(n/1000,dt)}
+  if(C&&$('menu').hidden){stepChal(dt);if(C)drawChal(n/1000,dt);else draw(n/1000,dt)}
+  else if(playing()){step(dt);if(G.over);else hud(dt);draw(n/1000,dt)}
   else{mt+=dt;draw(n/1000,dt);if(!G.t){const a=calm?.35:.35+Math.sin(mt*.12)*.3;cam.position.set(Math.sin(a)*15,3.2,Math.cos(a)*15);cam.lookAt(0,1.4,0)}}
   if(!$('lab').hidden&&G){const g=G.clean.g,wide=innerWidth>700,D=wide?3.6:4.4;
     // герой крупным планом, лицом к камере, на пустом краю арены
     g.position.set(0,0,-15);g.body.rotation.x=0;g.body.position.y=0;const c=Math.PI+.6;
     g.rotation.y=c+(calm?0:Math.sin(n/1500)*.55);cam.position.set(Math.sin(c)*D,1.7,-15+Math.cos(c)*D);
     cam.lookAt(Math.cos(c)*(wide?-1.05:0),wide?1.25:.55,-15-Math.sin(c)*(wide?-1.05:0))}
-  heroes.clean.arm.visible=$('lab').hidden;
+  heroes.clean.arm.visible=$('lab').hidden&&!C;if(!C||!$('menu').hidden)G.me.g.scale.setScalar(1);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
-window.proto={CFG,start,step,ask,get G(){return G},setLook(y,p){yaw=y;pitch=p}}; // для настройки и проверки из консоли
+window.proto={CFG,start,step,openChal,stepChal,get C(){return C},get G(){return G},setLook(y,p){yaw=y;pitch=p}}; // для настройки и проверки из консоли
 }
 </script></body></html>
