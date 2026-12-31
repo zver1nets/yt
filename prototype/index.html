@@ -45,7 +45,7 @@ p{margin:0 0 12px;max-width:62ch}
 #boss i{background:var(--red)}
 #pause{position:absolute;top:8px;right:8px;pointer-events:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:6px;background:#0c1b1ecc;font-size:15px}
 #team{position:absolute;left:14px;top:64px;width:150px;font-size:15px;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 3px #000}
-#team div{margin-bottom:4px}#team i{background:var(--jade)}
+#team div{margin-bottom:4px}#team.tag .bar{display:none}#team i{background:var(--jade)}
 #say{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:23px;font-weight:700;text-shadow:0 2px 8px #000,0 0 2px #000}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
 #arrow{position:absolute;left:0;top:0;width:0;height:0;margin:-14px;border:14px solid transparent;border-left:24px solid var(--jade);border-right:0}
@@ -223,7 +223,7 @@ function digits(text){const c=document.createElement('canvas');c.width=c.height=
 // цифры, которые прыгают над головой при ударе «Сикс-севен»
 const six=[0,1].map(()=>{const p=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));p.scale.setScalar(2);p.visible=false;p.renderOrder=6;scene.add(p);return p});
 const ABOUT={
-  догонялки:['Клоун бегает за вами, а вы от него! Поймает: пощекочет. Набегается и устанет: догоняйте и бейте. В столбе света домик, там ловить нельзя.','Бьёт сильнее всех. Убегай, а когда клоун устанет, догоняй его. Лучше начать отсюда.','Бьёт издалека и умеет «Сикс-севен» на 67. В золотом секторе удары втрое сильнее.','Ставит домики и приманки, открывает трещину и лечит. Помогает друзьям убежать.'],
+  догонялки:['Клоун бегает за вами, а вы от него! Поймает: пощекочет. Набегается и устанет: догоняйте и бейте. В столбе света домик, там ловить нельзя.','Бьёт сильнее всех. Убегай, а когда клоун устанет, догоняй его. Лучше начать отсюда.','Бьёт издалека и умеет «Сикс-севен» на 67. В золотом секторе удары втрое сильнее.','Ставит домики и приманки, открывает трещину. Помогает друзьям убежать.'],
   бой:['Один босс, трое в группе, напарниками управляют боты. Клоун замахивается мишкой одинаково перед любым ударом, и только Носитель знает, куда он придётся.','Роль: Чистый. Бьёт сильнее всех, но ударов не видит. Беги на столб света и слушай Носителя.','Роль: Охотник. В открытую трещину бьёт втрое сильнее, а ещё умеет удар «Сикс-севен» на 67.','Сам босса не ранит, зато видит его удары. Веди группу метками, открывай Охотнику трещину, лечи и поднимай.']};
 function buildLook(o,who='clean'){
   const two=who==='hunter',{kid,head,lids}=DOLL[who];two?look2=o:look0=o;TITLE[who]=o.имя;$(two?'tHunter':'tClean').textContent=$(two?'tab2':'tab1').textContent=o.имя;for(const g of [head,kid])for(const c of [...g.children])if(c.geometry){g.remove(c);c.geometry.dispose()}lids.length=0;
@@ -306,9 +306,9 @@ function hurt(p,a){if(p.down||p===G.me&&G.shield>0)return;p.hp-=CFG.boss.damage;
 const one=l=>l[Math.random()*l.length|0];
 // догонялки: клоун бегает за героем, ловит и щекочет, потом отдыхает
 const inHome=p=>G.marks.some(m=>m.kind==='safe'&&m.life>.15&&dist(m,p)<2.4);
-function caught(p){const b=G.boss;p.stun=1.7;p.safe=5;p.caught++;p.hp-=p.max/3;b.hug=1.7;b.rest=3.2;b.tg=null;[0,1,2,3].forEach(i=>setTimeout(()=>tone(i%2?880:700,.12,'triangle',.1),i*130));
-  if(p!==G.me){if(p.hp<2)p.hp=p.max;say('Поймал! Клоун щекочет: '+TITLE[p.role],1.6);return}
-  if(p.hp<2&&!G.auto){p.hp=0;p.down=true;G.qWait=1.6;say('Клоун поймал три раза! Прыгаем!',1.7)}else{p.hp=Math.max(p.hp,1);say('Поймал! Щекотка! Ха-ха-ха!',1.7)}}
+function caught(p){const b=G.boss;p.stun=1.7;p.safe=5;p.caught++;p.row=(p.row||0)+1;b.hug=1.7;b.rest=2.4;b.tg=null;[0,1,2,3].forEach(i=>setTimeout(()=>tone(i%2?880:700,.12,'triangle',.1),i*130));
+  if(p!==G.me){say('Поймал! Клоун щекочет: '+TITLE[p.role],1.6);return}
+  if(p.row>=3&&!G.auto){p.row=0;p.down=true;G.qWait=1.6;say('Щекотка! А теперь весёлые прыжки!',1.7)}else{say('Поймал! Щекотка! Ха-ха-ха!',1.7)}}
 function stepTag(dt){const b=G.boss,B=CFG.boss;for(const a of G.atk)scene.remove(a.g);G.atk=[];b.slam=0;b.to=null;b.hug=Math.max(0,b.hug-dt);
   if(b.open>0){b.open-=dt;if(b.open<=0)b.crack=Math.atan2(G.hunter.x-b.x,G.hunter.z-b.z)+rnd(-1.7,1.7)}
   for(const p of G.team)p.safe=Math.max(0,p.safe-dt);
@@ -316,16 +316,16 @@ function stepTag(dt){const b=G.boss,B=CFG.boss;for(const a of G.atk)scene.remove
   if(b.rest>0){b.rest-=dt;if(b.rest<=0&&!b.tg){b.tgT=0}}
   else{
     if(b.tg&&!free(b.tg))b.tg=null;
-    if(!b.tg){const l=G.team.filter(free);if(l.length){const me=l.includes(G.me)&&Math.random()<.5;b.tg=me?G.me:one(l);b.tgT=6;b.home=0;b.help=Math.random()<.65;tone(520,.12,'square',.05,0,760);
+    if(!b.tg){const l=G.team.filter(free);if(l.length){const me=l.includes(G.me)&&Math.random()<.65;b.tg=me?G.me:one(l);b.tgT=8;b.home=0;b.help=Math.random()<.65;tone(520,.12,'square',.05,0,760);
       say(b.tg===G.me?'Клоун бежит за тобой! Убегай!':'Клоун бежит, догоняет: '+TITLE[b.tg.role],1.6)}}
     const goal=bait||b.tg;
     if(goal){const dx=goal.x-b.x,dz=goal.z-b.z,d=hyp(dx,dz)||.01;let da=Math.atan2(dx,dz)-b.face;da=Math.atan2(Math.sin(da),Math.cos(da));b.face+=clamp(da,-6*dt,6*dt);b.tgT-=dt;
       const home=!bait&&inHome(goal),stop=bait?.5:home?5:3.2;
       if(d>stop){moving=true;const m=Math.min(Math.min(6.5,B.run*look0.скорость)*dt,d-stop+.01);b.x+=dx/d*m;b.z+=dz/d*m;const l=hyp(b.x,b.z);if(l>18){b.x*=18/l;b.z*=18/l}
         const was=Math.floor(b.step/Math.PI);b.step+=m*1.7;if(Math.floor(b.step/Math.PI)!==was)tone(240,.07,'sine',.05,0,90)}
-      if(home){b.home+=dt;if(b.home>.2&&!b.said&&goal===G.me){b.said=true;say('Чур, я в домике!',1.2)}if(b.home>1.2){b.tg=null;b.rest=1.5;b.said=false}}
+      if(home){b.home+=dt;if(b.home>.2&&!b.said&&goal===G.me){b.said=true;say('Чур, я в домике!',1.2)}if(b.home>1.2){b.tg=null;b.rest=.8;b.said=false}}
       else if(!bait&&d<3.8)caught(goal);
-      if(b.tg&&b.tgT<=0){b.tg=null;b.rest=3;b.said=false;if(G.sayT<=.3)say('Уф, клоун устал! Бейте его!',1.6)}}}
+      if(b.tg&&b.tgT<=0){b.tg=null;b.rest=2.6;b.said=false;if(G.sayT<=.3)say('Уф, клоун устал! Бейте его!',1.6)}}}
   b.mv+=((moving?1:0)-b.mv)*Math.min(1,dt*8);b.fast+=((moving?1:0)-b.fast)*Math.min(1,dt*6)}
 function stepBoss(dt){
   if(tagMode())return stepTag(dt);
@@ -438,7 +438,7 @@ function botTag(p){const b=G.boss,chased=b.tg===p&&!(b.rest>0);
   if(p.role!=='carrier')return p.role==='clean'?botClean(p):botHunter(p);
   const i={mx:0,mz:0},t=b.tg;
   if(t&&!(b.rest>0)&&b.help&&dist(t,b)<7.5&&p.charges>0&&!G.marks.some(m=>m.kind==='safe')&&!p.held.a){const dx=t.x-b.x,dz=t.z-b.z,d=hyp(dx,dz)||1;i.a=true;i.aim={x:t.x+dx/d*3,z:t.z+dz/d*3};if(hyp(i.aim.x,i.aim.z)>19)i.aim={x:t.x-dz/d*3,z:t.z+dx/d*3};if(t===G.me)say('Домик! Беги в свет!',1.6)}
-  if(b.rest>1&&!(p.cd.d>0)&&!p.held.d)i.d=true;if(G.team.some(q=>q.hp<q.max*.5&&dist(p,q)<13)&&!(p.cd.c>0)&&!p.held.c)i.c=true;
+  if(b.rest>1&&!(p.cd.d>0)&&!p.held.d)i.d=true;
   const dx=p.x-b.x,dz=p.z-b.z,d=hyp(dx,dz)||1;if(d<9.5)return{...flee(p),...(({mx,mz,...o})=>o)(i)};if(d>13)Object.assign(i,go(p,b.x+dx/d*11,b.z+dz/d*11,.8));return i}
 const bot=p=>tagMode()?botTag(p):({clean:botClean,hunter:botHunter,carrier:botCarrier})[p.role](p);
 
@@ -482,13 +482,14 @@ const ABIL={clean:[['a','Удар','ЛКМ / J'],['b','Мощный удар','�
   carrier:[['a','Свет: сюда','ЛКМ / J'],['b','Опасно','ПКМ / K'],['d','Трещина','F'],['c','Лечение','Q'],['dash','Рывок','Пробел'],['use','Поднять','E']]};
 const MAXCD={clean:{b:CFG.clean.heavyCd,dash:CFG.dash.cd},hunter:{b:CFG.hunter.lungeCd,c:CFG.hunter.smokeCd,dash:CFG.dash.cd},carrier:{d:CFG.carrier.crackCd,c:CFG.carrier.healCd,dash:CFG.dash.cd}};
 function buildAbil(){const box=$('abil');box.textContent='';for(const k in ui)ui[k]=false;
-  for(const [k,n,key] of ABIL[G.role]){const b=document.createElement('button');b.id='ab-'+k;b.hidden=k==='use'&&tagMode();b.tabIndex=-1;b.innerHTML=`<i></i>${tagMode()&&G.role==='carrier'&&{a:'Домик',b:'Приманка'}[k]||n}<small>${key}</small>`;
+  for(const [k,n,key] of ABIL[G.role]){const b=document.createElement('button');b.id='ab-'+k;b.hidden=(k==='use'||k==='c'&&G.role==='carrier')&&tagMode();b.tabIndex=-1;b.innerHTML=`<i></i>${tagMode()&&G.role==='carrier'&&{a:'Домик',b:'Приманка'}[k]||n}<small>${key}</small>`;
     b.onpointerdown=e=>{e.preventDefault();ui[k]=tapped[k]=true;try{b.setPointerCapture(e.pointerId)}catch{}};b.onpointerup=b.onpointercancel=b.onlostpointercapture=()=>ui[k]=false;b.oncontextmenu=e=>e.preventDefault();box.append(b)}}
 const v3=new T.Vector3();
-function hud(dt){const me=G.me,al=near1(me,G.bots.filter(p=>p.down));
+function hud(dt){$('team').classList.toggle('tag',tagMode());if(tagMode()){const t='Ты, '+TITLE[G.role]+(G.me.row?' · поймали: '+G.me.row+' из 3':'');if($('n0').textContent!==t)$('n0').textContent=t}
+  const me=G.me,al=near1(me,G.bots.filter(p=>p.down));
   $('bhp').style.transform=`scaleX(${G.boss.hp/CFG.boss.hp})`;[me,...G.bots].forEach((p,i)=>{const h=$('h'+i);h.style.transform=`scaleX(${p.down?p.rev:p.hp/p.max})`;h.style.background=p.down?'#ffc477':''});
   G.sayT-=dt;const s=G.sayT>0?G.say:'';if($('say').textContent!==s)$('say').textContent=s;
-  $('hurt').style.opacity=me.down?.8:Math.max(0,+$('hurt').style.opacity-dt*1.6);
+  $('hurt').style.opacity=tagMode()?0:me.down?.8:Math.max(0,+$('hurt').style.opacity-dt*1.6);
   for(const [k] of ABIL[G.role]){const b=$('ab-'+k);let q=0;const mx=MAXCD[G.role][k];if(mx)q=(me.cd[k]||0)/mx;
     if(G.role==='carrier'&&(k==='a'||k==='b')){q=me.charges?0:1-me.chT/CFG.carrier.recharge;const t='меток: '+me.charges,sm=b.querySelector('small');if(sm.textContent!==t)sm.textContent=t}
     if(k==='use'){q=al&&G.revives?0:1;const t='E, осталось '+G.revives,sm=b.querySelector('small');if(sm.textContent!==t)sm.textContent=t}b.firstChild.style.transform=`scaleY(${q})`}
@@ -602,7 +603,7 @@ function draw(time,dt){
   scene.background=NIGHT;scene.fog.color.copy(NIGHT);moonL.position.set(-18,30,-22);
   const g=G,b=g.boss,sees=g.role==='carrier'&&!g.me.down;
   for(const p of g.team){const o=p.g;o.position.set(p.x,0,p.z);let d=p.face-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);
-    o.body.rotation.x=p.down?-1.45:p.dashT>0?.45:0;o.body.rotation.z=p.stun>0?Math.sin(time*30)*.22:0;o.body.position.x=o.body.position.z=0;o.body.position.y=p.down?.3:p.stun>0?Math.abs(Math.sin(time*12))*.35:Math.abs(Math.sin(p.walk))*.1;
+    o.body.rotation.x=p.down&&!tagMode()?-1.45:p.dashT>0?.45:0;o.body.rotation.z=p.stun>0||p.down&&tagMode()?Math.sin(time*30)*.22:0;o.body.position.x=o.body.position.z=0;o.body.position.y=p.down&&!tagMode()?.3:p.stun>0||p.down?Math.abs(Math.sin(time*12))*.35:Math.abs(Math.sin(p.walk))*.1;
     if(p.role==='hunter'){p.six=Math.max(0,(p.six||0)-dt);const cx=Math.cos(yaw),sz=-Math.sin(yaw);six.forEach((q,i)=>{const d=i?1:-1;q.visible=p.six>0;q.material.opacity=Math.min(1,p.six*3);q.position.set(p.x+cx*d*.95,3.5+(calm?0:Math.sin(p.six*13)*d*.45),p.z+sz*d*.95)})}
     const k=p.swing>0?p.swing/p.sw0:0;if(o.chain){o.chain.visible=k>.15&&p.role==='hunter';const L=Math.max(1,dist(p,b)-2);o.chain.scale.z=L;o.chain.position.z=L/2}
     o.arm.rotation.set(p.role!=='carrier'?(k?-1.6+(1-k)*2.4:-.5):(k?-.7:0),p.role==='clean'&&k?(k-.5)*1.6:0,0)}
