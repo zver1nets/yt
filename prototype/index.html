@@ -15,8 +15,8 @@ button:focus-visible{outline:3px solid var(--jade);outline-offset:2px}
 h1{font:400 clamp(34px,6vw,52px)/1.05 Forum,Georgia,serif;margin:0 0 10px}
 p{margin:0 0 12px;max-width:62ch}
 [hidden]{display:none!important}
-.panel{position:fixed;inset:0;overflow:auto;display:flex;align-items:flex-end;background:linear-gradient(#0c1b1e00,#0c1b1ee8 62%)}
-.panel>div{width:100%;max-width:1080px;margin:0 auto;padding:24px 20px 28px}
+.panel{position:fixed;inset:0;overflow:auto;display:flex;align-items:flex-start;background:linear-gradient(#0c1b1e00,#0c1b1ee8 62%)}
+.panel>div{width:100%;max-width:1080px;margin:auto auto 0;padding:24px 20px 28px}
 .roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin:16px 0 0}
 .roles button{text-align:left;border:0;border-radius:6px;padding:16px 18px;min-height:44px}
 .roles b{display:block;font:400 28px/1.1 Forum,Georgia,serif;margin-bottom:6px}
@@ -33,6 +33,7 @@ p{margin:0 0 12px;max-width:62ch}
 #out{min-height:50px;margin:8px 0;font-weight:700;color:var(--jade)}#out.bad{color:#ffb199}
 #lab .row,.more{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.more{margin:14px 0 0}
 #lab .row button,.more button{border:0;border-radius:6px;min-height:44px;padding:8px 16px;background:#24505a}
+#lab #tabs button{font-size:15px}#lab #tabs [aria-pressed=true]{background:#ffe2a0;color:#0c1b1e;font-weight:700}
 #lab #labOk{background:var(--jade);color:#0c1b1e;font-weight:700}
 #lab p{font-size:16px;color:var(--dim)}
 @media(max-width:700px){#menu.lab{align-items:flex-end}#menu.lab>div{max-width:none;max-height:58vh;padding:14px 16px}#code{height:180px}}
@@ -43,7 +44,7 @@ p{margin:0 0 12px;max-width:62ch}
 #boss{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(560px,62vw);text-align:center;font:400 20px/1.3 Forum,serif}
 #boss i{background:var(--red)}
 #pause{position:absolute;top:8px;right:8px;pointer-events:auto;min-width:44px;height:44px;padding:0 12px;border:0;border-radius:6px;background:#0c1b1ecc;font-size:15px}
-#team{position:absolute;left:14px;top:64px;width:150px;font-size:15px;text-shadow:0 1px 4px #000,0 0 3px #000}
+#team{position:absolute;left:14px;top:64px;width:150px;font-size:15px;white-space:nowrap;text-shadow:0 1px 4px #000,0 0 3px #000}
 #team div{margin-bottom:4px}#team i{background:var(--jade)}
 #say{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:max-content;max-width:88vw;text-align:center;font-size:23px;font-weight:700;text-shadow:0 2px 8px #000,0 0 2px #000}
 #cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
@@ -73,8 +74,8 @@ p{margin:0 0 12px;max-width:62ch}
   <p id="mp">Один босс, трое в группе, напарниками управляют боты. Клоун замахивается мишкой одинаково перед любым ударом, и только Носитель знает, куда он придётся.</p>
   <button id="resume" hidden style="border:0;border-radius:6px;background:var(--jade);color:#0c1b1e;padding:12px 22px;font-weight:700">Продолжить бой</button>
   <div class="roles">
-    <button id="bClean"><b>Чистый</b>Бьёт сильнее всех, но ударов не видит. Беги на столб света и слушай Носителя. Лучше начать с него.<span id="rClean"></span></button>
-    <button id="bHunter"><b>Охотник</b>Обычный удар средний, но в открытую трещину бьёт втрое сильнее. Заходи в золотой сектор и слушай Носителя.<span id="rHunter"></span></button>
+    <button id="bClean"><b id="tClean"></b>Роль: Чистый. Бьёт сильнее всех, но ударов не видит. Беги на столб света и слушай Носителя. Лучше начать с него.<span id="rClean"></span></button>
+    <button id="bHunter"><b id="tHunter"></b>Роль: Охотник. В открытую трещину бьёт втрое сильнее, а ещё умеет удар «Сикс-севен» на 67. Заходи в золотой сектор и слушай Носителя.<span id="rHunter"></span></button>
     <button id="bCarrier"><b>Носитель</b>Сам босса не ранит, зато видит его удары. Веди группу метками, открывай Охотнику трещину, лечи и поднимай.<span id="rCarrier"></span></button>
   </div>
   <div class="more"><button id="labOpen">Мастерская героя: измени код</button></div>
@@ -83,6 +84,7 @@ p{margin:0 0 12px;max-width:62ch}
 <div id="lab" hidden>
   <h2>Мастерская героя</h2>
   <p>Каждая строчка здесь — команда. Поменяй слово или число после знака = и смотри, что изменится.</p>
+  <div class="row" id="tabs"><button id="tab1" aria-pressed="true"></button><button id="tab2" aria-pressed="false"></button></div>
   <textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Код героя"></textarea>
   <div id="out" role="status"></div>
   <div class="row"><button id="labOk">Готово</button><button id="labRnd">Удиви меня</button><button id="labReset">Вернуть как было</button></div>
@@ -98,7 +100,7 @@ if(!T){$('mp').textContent='Не загрузилась библиотека Thr
 const CFG={
   arena:21, speed:6.8, dash:{speed:21,time:.2,cd:1.6},
   clean:{hp:100,hit:11,hitEvery:.42,heavy:70,heavyCd:6,reach:6.2},
-  hunter:{hp:90,hit:7,hitEvery:.5,crack:3,lunge:30,lungeCd:7,reach:10.5,smoke:4,smokeCd:14},
+  hunter:{hp:90,hit:7,hitEvery:.5,crack:3,lunge:67,lungeCd:7,reach:10.5,smoke:4,smokeCd:14},
   carrier:{crackLife:7,crackCd:10,hp:80,heal:25,healCd:9,healRange:14,charges:2,recharge:4.5,markLife:3.4},
   revive:{range:3,time:2.2,hp:.5,count:3},
   boss:{arc:.65,hp:3300,damage:42,windup:[3,2.5],gap:[2,1.3],fakeChance:.3,doubleChance:.4,ring:8,circle:5.2,lane:6},
@@ -140,9 +142,7 @@ function makeHero(role){
   g.body=new T.Group();g.add(g.body);const b=g.body;
   mesh(new T.CylinderGeometry(.32,.62,1.25,9),robe,0,.65,0,b);mesh(new T.CylinderGeometry(.42,.42,.16,9),trim,0,1.02,0,b);
   mesh(new T.SphereGeometry(.3,12,10),skin,0,1.6,0,b);
-  if(clean)b.clear(); // тело и лицо Чистого собирает мастерская
-  else if(hunt){mesh(new T.SphereGeometry(.36,10,8,0,6.3,0,1.5),robe,0,1.66,-.03,b);mesh(new T.BoxGeometry(.5,.2,.2),trim,0,1.5,.2,b);
-    for(const s of [-1,1]){const f=mesh(new T.ConeGeometry(.1,.55,5),trim,s*.24,2.05,-.05,b);f.rotation.z=-s*.35}const c=mesh(new T.BoxGeometry(.75,1.1,.08),trim,0,.75,-.5,b);c.rotation.x=.22}
+  if(clean||hunt)b.clear(); // тело и лицо этих героев собирает мастерская
   else{mesh(new T.SphereGeometry(.4,10,8,0,6.3,0,1.9),robe,0,1.66,-.07,b);
     mesh(new T.LatheGeometry([[0,0],[.22,.02],[.36,.3],[.2,.6],[.27,.7]].map(p=>new T.Vector2(...p)),10),trim,0,.85,-.55,b);
     mesh(new T.SphereGeometry(.17,8,8),glow('#ff5a36'),0,1.55,-.55,b,false)}
@@ -188,44 +188,53 @@ const crackG=new T.Group(),crackM=new T.MeshBasicMaterial({color:'#ffc23d',trans
 {const sh=new T.Shape([[0,0],[.35,.9],[.1,1.2],[.5,2.3],[0,1.7],[-.2,2.6],[-.25,1.4],[-.5,1.1],[-.15,.8]].map(p=>new T.Vector2(...p)));const m=new T.Mesh(new T.ShapeGeometry(sh),crackM);m.position.set(0,1.4,2.3);m.renderOrder=4;crackG.add(m);
  sectorM.depthTest=true;const q=new T.Mesh(new T.RingGeometry(3.2,CFG.hunter.reach,24,1,-Math.PI/2-CFG.boss.arc,CFG.boss.arc*2),sectorM);q.rotation.x=-Math.PI/2;q.position.y=.16;crackG.add(q);crackG.sector=q}
 
+const TITLE={clean:'Чистый',hunter:'Охотник',carrier:'Носитель'};
 const heroes={clean:makeHero('clean'),hunter:makeHero('hunter'),carrier:makeHero('carrier')};
-/* ---------- Внешность героя (роль Чистый): собирается из кода мастерской ---------- */
+/* ---------- Внешность героев: собирается из кода мастерской ---------- */
 const PAL={волосы:{чёрные:'#1c1716',каштановые:'#5a3320',русые:'#a07a4c',светлые:'#e8c877',рыжие:'#c9551f',розовые:'#f27fb0',синие:'#3c78d8',зелёные:'#3fae6a'},
   глаза:{карие:'#6b3f22',зелёные:'#3f8f55',голубые:'#4a9ad4',серые:'#76858c',чёрные:'#241b18'},
   кожа:{светлая:'#f6cfae',смуглая:'#cf9566',тёмная:'#7d4e33'},
-  кофта:{кремовая:'#f1e4cb',красная:'#b8322a',синяя:'#2f62ad',зелёная:'#2f8a55',розовая:'#e58aae',чёрная:'#2a2d33',жёлтая:'#e8b93a'},
+  кофта:{кремовая:'#f1e4cb',красная:'#b8322a',синяя:'#2f62ad',зелёная:'#2f8a55',розовая:'#e58aae',чёрная:'#2a2d33',жёлтая:'#e8b93a',фиолетовая:'#6a3fb5'},
   бант:{красный:'#c4281f',синий:'#2f62ad',зелёный:'#2f8a55',розовый:'#f27fb0',золотой:'#ffc23d'},
-  шляпа:{нет:'',соломенная:'#d2a95c',красная:'#b8322a',синяя:'#2f62ad',розовая:'#f27fb0',чёрная:'#2a2d33'}};
+  шляпа:{нет:'',капюшон:'',соломенная:'#d2a95c',красная:'#b8322a',синяя:'#2f62ad',розовая:'#f27fb0',чёрная:'#2a2d33'}};
 const HAIR=['каре','хвостики','коса','длинные'];
 const LOOK0={имя:'Герой',волосы:'каштановые',причёска:'каре',глаза:'карие',кожа:'светлая',кофта:'синяя',бант:'золотой',шляпа:'соломенная',улыбка:1,сила:1,босс:'Клоун Бублик',скорость:1,испытание:'разные'};
+const LOOK2={имя:'Тень',волосы:'русые',причёска:'хвостики',глаза:'зелёные',кожа:'светлая',кофта:'фиолетовая',бант:'розовый',шляпа:'капюшон',номер:'67',улыбка:1,сила:1};
 const NUM={улыбка:[0,2],сила:[.5,3],скорость:[.5,1.5]};
 const CHAL=['разные','паркур','мячики','батут'],LIST={причёска:HAIR,испытание:CHAL};
-let look0={...LOOK0};
-const toCode=o=>Object.keys(LOOK0).map(k=>k+' = '+(k in NUM?o[k]:'"'+o[k]+'"')).join('\n');
-function parse(text){ // маленький язык: имя = значение. Ничего не выполняет, только читает
-  const o={...LOOK0};let n=0;
+let look0={...LOOK0},look2={...LOOK2};
+const toCode=(o,base=LOOK0)=>Object.keys(base).map(k=>k+' = '+(k in NUM?o[k]:'"'+o[k]+'"')).join('\n');
+function parse(text,base=LOOK0){ // маленький язык: имя = значение. Ничего не выполняет, только читает
+  const o={...base};let n=0;
   for(const raw of text.split('\n')){n++;const line=raw.trim();if(!line||line.startsWith('//'))continue;
     const m=line.match(/^([^=\s]+)\s*=\s*(.*)$/);if(!m)return{err:`Строка ${n}: нужно так: слово = значение`};
     const k=m[1].toLowerCase(),q=m[2].trim(),v=q.replace(/^["'«“]|["'»”]$/g,'').trim();
-    if(!(k in LOOK0))return{err:`Строка ${n}: я не знаю команду «${k}»`};
+    if(!(k in base))return{err:`Строка ${n}: я не знаю команду «${k}»`};
     if(k in NUM){const x=Number(v.replace(',','.')),[a,b]=NUM[k];if(v===''||!(x>=a&&x<=b))return{err:`Строка ${n}: ${k} — это число от ${a} до ${b}`};o[k]=x}
-    else if(k==='имя'||k==='босс'){if(!v||v.length>16)return{err:`Строка ${n}: ${k} — от 1 до 16 букв`};o[k]=v}
+    else if(k==='имя'||k==='босс'){if(!v||v.length>30)return{err:`Строка ${n}: ${k} — от 1 до 30 букв`};o[k]=v}
+    else if(k==='номер'){if(!/^\d{1,2}$/.test(v))return{err:`Строка ${n}: номер — одна или две цифры`};o[k]=v}
     else{const w=v.toLowerCase().replace('черн','чёрн').replace('зелен','зелён').replace('темн','тёмн').replace('желт','жёлт'),l=LIST[k]||Object.keys(PAL[k]);
       if(!l.includes(w)&&!(!LIST[k]&&/^#[0-9a-f]{6}$/i.test(w)))return{err:`Строка ${n}: ${k} бывают: ${l.join(', ')}`};o[k]=w}}
   return{look:o}}
 const col=(k,o)=>PAL[k][o[k]]||o[k];
-const lids=[],kid=new T.Group(),head2=new T.Group();heroes.clean.body.add(kid);kid.add(head2);head2.position.y=1.72;head2.scale.setScalar(.36);
-function buildLook(o){
-  const head=head2;look0=o;for(const g of [head,kid])for(const c of [...g.children])if(c.geometry){g.remove(c);c.geometry.dispose()}lids.length=0;
+const DOLL={};
+for(const k of ['clean','hunter']){const kid=new T.Group(),head=new T.Group();heroes[k].body.add(kid);kid.add(head);head.position.y=1.72;head.scale.setScalar(.36);DOLL[k]={kid,head,lids:[]}}
+function digits(text){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.font='900 92px "Alegreya Sans",system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.lineWidth=14;x.lineJoin='round';x.strokeStyle='#2a1238';x.strokeText(text,64,70);x.fillStyle='#ffe14d';x.fillText(text,64,70);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;return t}
+// цифры, которые прыгают над головой при ударе «Сикс-севен»
+const six=[0,1].map(()=>{const p=new T.Sprite(new T.SpriteMaterial({transparent:true,depthTest:false}));p.scale.setScalar(2);p.visible=false;p.renderOrder=6;scene.add(p);return p});
+function buildLook(o,who='clean'){
+  const two=who==='hunter',{kid,head,lids}=DOLL[who];two?look2=o:look0=o;TITLE[who]=o.имя;$(two?'tHunter':'tClean').textContent=$(two?'tab2':'tab1').textContent=o.имя;for(const g of [head,kid])for(const c of [...g.children])if(c.geometry){g.remove(c);c.geometry.dispose()}lids.length=0;
   const S=(x,y,z,rx,ry,rz,m)=>{const e=mesh(new T.SphereGeometry(1,20,16),m,x,y,z,head);e.scale.set(rx,ry,rz);return e};
-  const sm=c=>new T.MeshStandardMaterial({color:c,roughness:.8}),skin=sm(col('кожа',o)),hair=sm(col('волосы',o)),dark=glow('#2a1714'),white=glow('#fffaf0'),pink=sm('#ef8a86'),band=sm(col('бант',o)),eye=glow(col('глаза',o)),top=sm(col('кофта',o)),pants=sm('#8f1f1f'),line=glow('#1f4a34'),line2=glow('#e8d9b8');
-  $('bn').textContent=o.босс;TITLE.clean=o.имя;
+  const sm=c=>new T.MeshStandardMaterial({color:c,roughness:.8}),skin=sm(col('кожа',o)),hair=sm(col('волосы',o)),dark=glow('#2a1714'),white=glow('#fffaf0'),pink=sm('#ef8a86'),band=sm(col('бант',o)),eye=glow(col('глаза',o)),top=sm(col('кофта',o)),pants=sm(two?'#26222e':'#8f1f1f'),line=glow(two?'#ff5fb0':'#1f4a34'),line2=glow(two?'#ffe14d':'#e8d9b8');
+  if(!two)$('bn').textContent=o.босс;
   // тело: кофта с бантом и штаны в клетку
   const K=(g,m,x,y,z)=>mesh(g,m,x,y,z,kid);
   for(const s of [-1,1]){K(new T.CylinderGeometry(.17,.15,.55,12),pants,s*.18,.28,0);for(const y of [.12,.3,.46])K(new T.CylinderGeometry(.172,.168,.022,12),y===.3?line2:line,s*.18,y,0);
     const a=K(new T.CylinderGeometry(.1,.12,.52,10),top,s*.4,.9,.08);a.rotation.z=s*.35;a.rotation.x=-.3;K(new T.SphereGeometry(.1,10,8),skin,s*.49,.67,.17)}
   K(new T.CylinderGeometry(.27,.4,.72,16),top,0,.86,0);
-  for(const z of [.34,-.34])for(const s of [-1,1]){const w=K(new T.SphereGeometry(1,12,8),band,s*.12,.98,z);w.scale.set(.13,.085,.05);w.rotation.z=s*.35;const t=K(new T.BoxGeometry(.05,.2,.03),band,s*.06,.83,z*1.06);t.rotation.z=s*.3}
+  if(two){const map=digits(o.номер);for(const z of [1,-1]){const q=K(new T.PlaneGeometry(.5,.5),new T.MeshBasicMaterial({map,transparent:true}),0,.88,z*.385);q.rotation.set(-.18*z,z<0?Math.PI:0,0);if(z<0)q.rotation.x=.18}
+    six.forEach((p,i)=>{p.material.map=digits(o.номер[i]||o.номер[0]);p.material.needsUpdate=true})}
+  else for(const z of [.34,-.34])for(const s of [-1,1]){const w=K(new T.SphereGeometry(1,12,8),band,s*.12,.98,z);w.scale.set(.13,.085,.05);w.rotation.z=s*.35;const t=K(new T.BoxGeometry(.05,.2,.03),band,s*.06,.83,z*1.06);t.rotation.z=s*.3}
   S(0,0,0,1.4,1.38,1.26,skin);
   for(const s of [-1,1]){
     S(s*1.38,-.05,0,.2,.3,.2,skin);
@@ -235,15 +244,17 @@ function buildLook(o){
   S(0,-.22,1.27,.1,.08,.08,skin);
   const k=o.улыбка,m=mesh(new T.TorusGeometry(.36,.05,8,20,Math.PI),dark,0,-.46-.05*(2-k),1.13,head,false);m.rotation.z=Math.PI;m.scale.y=.12+k*.45;
   // волосы: шапочка сзади и чёлка
+  const hood=o.шляпа==='капюшон',up=hood?.27:0;
   const cap=mesh(new T.SphereGeometry(1.5,24,16,0,6.3,0,1.62),hair,0,.06,-.1,head);cap.rotation.x=-.52;
-  for(let i=-2;i<=2;i++){const f=S(i*.44,1.02-Math.abs(i)*.1,.94-Math.abs(i)*.13,.32,.3,.2,hair);f.rotation.z=-i*.25}
+  for(let i=-2;i<=2;i++){const f=S(i*.44,(hood?.78:1.02)-Math.abs(i)*.1,(hood?.99:.94)-Math.abs(i)*.13,.32,hood?.2:.3,.2,hair);f.rotation.z=-i*.25}
   const h=o.причёска;
   if(h==='каре'){for(const s of [-1,1])S(s*1.22,-.35,-.12,.36,1,.62,hair);S(0,-.35,-.72,1.25,1.02,.68,hair)}
   if(h==='хвостики')for(const s of [-1,1]){S(s*1.5,.55,-.2,.2,.2,.2,band);S(s*1.85,.2,-.2,.42,.5,.4,hair);S(s*2,-.5,-.2,.34,.55,.32,hair);S(s*1.95,-1.1,-.15,.18,.35,.18,hair)}
   if(h==='длинные'){for(const s of [-1,1])S(s*1.3,-.7,-.2,.32,1.35,.45,hair);S(0,-.7,-.85,1.25,1.5,.5,hair)}
   if(h==='коса'){for(let i=0;i<5;i++)S(1.25+Math.sin(i)*.08,-.35-i*.42,.25+i*.1,.33-i*.03,.3,.3-i*.03,hair);S(1.25,-2.4,.7,.2,.14,.2,band)}
-  for(const s of [-1,1]){const w=S(s*.3,1.5,-.45,.32,.22,.14,band);w.rotation.z=s*.4}S(0,1.46,-.42,.12,.13,.16,band);
-  if(o.шляпа!=='нет'){mesh(new T.ConeGeometry(2.1,1.1,18),sm(col('шляпа',o)),0,1.75,-.1,head)}
+  for(const s of [-1,1]){const w=S(s*.3,1.5+up,-.45+up,.32,.22,.14,band);w.rotation.z=s*.4}S(0,1.46+up,-.42+up,.12,.13,.16,band);
+  if(o.шляпа==='капюшон'){const c=mesh(new T.SphereGeometry(1.68,24,16,0,6.3,0,1.75),top,0,.06,-.22,head);c.rotation.x=-.62;const e=mesh(new T.ConeGeometry(.5,1,12),top,0,1.35,-1.05,head);e.rotation.x=-.9}
+  else if(o.шляпа!=='нет'){mesh(new T.ConeGeometry(2.1,1.1,18),sm(col('шляпа',o)),0,1.75,-.1,head)}
 }
 
 let AC=null;
@@ -252,7 +263,6 @@ function tone(f,dur,type='sine',vol=.12,pan=0,to=f){if(!AC)return;const t=AC.cur
   o.connect(g);if(p){p.pan.value=clamp(pan,-1,1);g.connect(p);p.connect(AC.destination)}else g.connect(AC.destination);o.start();o.stop(t+dur)}
 
 /* ---------- Состояние боя ---------- */
-const TITLE={clean:'Чистый',hunter:'Охотник',carrier:'Носитель'};
 let C=null,G=null,yaw=0,pitch=.3,lookT=9,shake=0,locked=false,log={};
 try{log=JSON.parse(localStorage.getItem('raid-proto')||'{}')}catch{}
 function hero(role,x,z){return{role,x,z,hp:CFG[role].hp,max:CFG[role].hp,down:false,face:Math.PI,dashT:0,dx:0,dz:0,cd:{},charges:2,chT:0,rev:0,smoke:0,thr:0,sv:0,swing:0,walk:0,held:{},g:heroes[role]}}
@@ -289,7 +299,7 @@ function spawn(delay=0,fake=false){
   a.g.add(m);a.g.position.set(a.x,.09+G.atk.length*.02,a.z);a.g.rotation.y=Math.atan2(a.dx,a.dz);scene.add(a.g);G.atk.push(a)}
 function hurt(p,a){if(p.down||p===G.me&&G.shield>0)return;p.hp-=CFG.boss.damage;if(p===G.me){G.hits++;$('hurt').style.opacity=.9;say('Тебя задело: '+NAMES[a.type],1.8)}
   if(p.hp<=0){p.hp=0;p.down=true;p.rev=0;if(p===G.me){G.qWait=.9}const n=TITLE[p.role];
-    say(p===G.me?'Ты упал! Допрыгай обратно в бой!':n+(p.role==='carrier'?' упал, группа ослепла!':' упал!')+(G.revives?' Подними его: E':' Подъёмов больше нет.'),3)}}
+    say(p===G.me?'Ой! Допрыгай обратно в бой!':n+(p.role==='carrier'?': нужна помощь, группа ослепла!':': нужна помощь!')+(G.revives?' Поднять: E':' Подъёмов больше нет.'),3)}}
 function stepBoss(dt){
   const b=G.boss,ph=b.hp<CFG.boss.hp/2?1:0;if(b.open>0){b.open-=dt;if(b.open<=0)b.crack=Math.atan2(G.hunter.x-b.x,G.hunter.z-b.z)+rnd(-1.7,1.7)}b.slam=Math.max(0,b.slam-dt*2.5);
   if(ph&&!b.ph){b.ph=1;say(G.role==='carrier'?'Босс лжёт тебе: бледно-голубые видения ненастоящие':'Босс разъярён: удары идут парами',4)}
@@ -342,12 +352,12 @@ function act(p,i,dt){
     if(press('b')&&cd('b')){p.cd.b=C.heavyCd;p.cd.a=.7;strike(C.heavy,.6)}
     else if(i.a&&cd('a')){p.cd.a=C.hitEvery;strike(C.hit,.28)}}
   if(!reviving&&p.role==='hunter'){const C=CFG.hunter;
-    const strike=(dmg,sw)=>{p.swing=p.sw0=sw;p.face=Math.atan2(-ex,-ez);if(e<C.reach){const k=b.open>0&&inArc(p);b.hp=Math.max(0,b.hp-dmg*(k?C.crack:1));b.hit=.12;if(k)G.cracks++;tone(k?420:190,k?.2:.12,'square',.05,0,k?160:90)}else if(p===G.me)say('Подойди ближе к боссу',.7)};
-    if(press('b')&&cd('b')&&e<C.reach+3){p.cd.b=C.lungeCd;p.cd.a=.5;p.dashT=Math.max(0,Math.min(.3,(e-4)/CFG.dash.speed));p.dx=-ex/e;p.dz=-ez/e;const far=e;e=Math.min(e,C.reach-1);strike(C.lunge,.45);e=far}
+    const strike=(dmg,sw)=>{p.swing=p.sw0=sw;p.face=Math.atan2(-ex,-ez);if(e<C.reach){const k=b.open>0&&inArc(p);b.hp=Math.max(0,b.hp-dmg*look2.сила*(k&&dmg<C.lunge?C.crack:1));b.hit=.12;if(k)G.cracks++;tone(k?420:190,k?.2:.12,'square',.05,0,k?160:90)}else if(p===G.me)say('Подойди ближе к боссу',.7)};
+    if(press('b')&&cd('b')&&e<C.reach+3){p.cd.b=C.lungeCd;p.cd.a=.5;p.dashT=Math.max(0,Math.min(.3,(e-4)/CFG.dash.speed));p.dx=-ex/e;p.dz=-ez/e;const far=e;e=Math.min(e,C.reach-1);strike(C.lunge,.45);e=far;p.six=1.3;tone(392,.16,'square',.08);setTimeout(()=>tone(494,.22,'square',.08),170);if(p===G.me)say('СИКС-СЕВЕН!',1)}
     else if(i.a&&cd('a')){p.cd.a=C.hitEvery;strike(C.hit,.3)}
     if(press('c')&&cd('c')){p.cd.c=C.smokeCd;p.smoke=C.smoke;tone(200,.6,'sine',.1,0,60);if(p===G.me)say('Босс потерял тебя из виду',1.5)}}
   if(!reviving&&p.role==='carrier'){const C=CFG.carrier;
-    if(press('d')&&cd('d')){p.cd.d=C.crackCd;b.open=C.crackLife;p.swing=p.sw0=.28;tone(300,.5,'triangle',.14,0,1200);if(p===G.me)say('Трещина открыта, Охотник бьёт',1.2)}
+    if(press('d')&&cd('d')){p.cd.d=C.crackCd;b.open=C.crackLife;p.swing=p.sw0=.28;tone(300,.5,'triangle',.14,0,1200);if(p===G.me)say('Трещина открыта! Бьёт '+TITLE.hunter,1.5)}
     for(const [k,kind] of [['a','safe'],['b','bad']])if(press(k)&&i.aim){if(p.charges>0){p.charges--;p.swing=p.sw0=.28;mark(kind,i.aim.x,i.aim.z)}else if(p===G.me)say('Метки кончились',.8)}
     if(press('c')&&cd('c')){for(const q of G.team)if(!q.down&&dist(p,q)<C.healRange)q.hp=Math.min(q.max,q.hp+C.heal*(q===p?.7:1));p.cd.c=C.healCd;p.swing=p.sw0=.28;tone(520,.5,'sine',.12,0,780)}}
   for(const k of ['a','b','c','d','dash'])p.held[k]=!!i[k]}
@@ -421,7 +431,7 @@ function human(){const f=(keys.KeyW?1:0)-(keys.KeyS?1:0)-stick.z,r=(keys.KeyD?1:
 
 /* ---------- Интерфейс ---------- */
 const ABIL={clean:[['a','Удар','ЛКМ / J'],['b','Мощный удар','ПКМ / K'],['dash','Рывок','Пробел'],['use','Поднять','E']],
-  hunter:[['a','Цепной клинок','ЛКМ / J'],['b','Бросок к боссу','ПКМ / K'],['c','Дым','Q'],['dash','Рывок','Пробел'],['use','Поднять','E']],
+  hunter:[['a','Цепной клинок','ЛКМ / J'],['b','Сикс-севен','ПКМ / K'],['c','Дым','Q'],['dash','Рывок','Пробел'],['use','Поднять','E']],
   carrier:[['a','Свет: сюда','ЛКМ / J'],['b','Опасно','ПКМ / K'],['d','Трещина','F'],['c','Лечение','Q'],['dash','Рывок','Пробел'],['use','Поднять','E']]};
 const MAXCD={clean:{b:CFG.clean.heavyCd,dash:CFG.dash.cd},hunter:{b:CFG.hunter.lungeCd,c:CFG.hunter.smokeCd,dash:CFG.dash.cd},carrier:{d:CFG.carrier.crackCd,c:CFG.carrier.healCd,dash:CFG.dash.cd}};
 function buildAbil(){const box=$('abil');box.textContent='';for(const k in ui)ui[k]=false;
@@ -509,22 +519,24 @@ function drawChal(time,dt){const c=C,g=G.me.g,w=c.mode==='батут';scene.back
   cam.position.set(SX+lx,c.camY+3.4,D);cam.lookAt(SX+lx,c.camY+(tall?1.6:2),0)}
 
 /* ---------- Мастерская ---------- */
-const QUESTS=['Задание: сделай волосы синими, а бант золотым.','Задание: поставь сила = 3 и сыграй за Чистого. Насколько быстрее падает босс?','Задание: поставь скорость = 0.5, сыграй, а потом 1.5. Что делает босс?','Задание: сделай ошибку нарочно и прочитай, что ответит программа.','Задание: придумай боссу смешное имя.','Задание: выбери любимое испытание: испытание = "паркур", "мячики" или "батут".','Задание: напиши волосы = "#ff00aa". Это код цвета. Попробуй свой.'];
-let quest=0;
-function apply(){const x=parse($('code').value),o=$('out');o.className=x.err?'bad':'';o.textContent=x.err||'Код работает! Привет, '+x.look.имя+'!';
-  if(x.look){buildLook(x.look);try{localStorage.setItem('raid-hero',$('code').value)}catch{}}return !x.err}
+const QUESTS=['Задание: сделай волосы синими, а бант золотым.','Задание: поставь сила = 3 и сыграй за Чистого. Насколько быстрее падает босс?','Задание: поставь скорость = 0.5, сыграй, а потом 1.5. Что делает босс?','Задание: сделай ошибку нарочно и прочитай, что ответит программа.','Задание: придумай боссу смешное имя.','Задание: открой второго героя и поменяй номер на кофте.','Задание: выбери любимое испытание: испытание = "паркур", "мячики" или "батут".','Задание: напиши волосы = "#ff00aa". Это код цвета. Попробуй свой.'];
+let quest=0,tab='clean';const texts={},BASE={clean:LOOK0,hunter:LOOK2},STORE={clean:'raid-hero',hunter:'raid-hero2'};
+function pickTab(t){tab=t;$('code').value=texts[t];$('tab1').setAttribute('aria-pressed',t==='clean');$('tab2').setAttribute('aria-pressed',t==='hunter');apply()}
+function apply(){texts[tab]=$('code').value;const x=parse(texts[tab],BASE[tab]),o=$('out');o.className=x.err?'bad':'';o.textContent=x.err||'Код работает! Привет, '+x.look.имя+'!';
+  if(x.look){buildLook(x.look,tab);try{localStorage.setItem(STORE[tab],texts[tab])}catch{}}return !x.err}
 function lab(on){$('lab').hidden=!on;$('main').hidden=on;$('menu').classList.toggle('lab',on);if(on){$('quest').textContent=QUESTS[quest++%QUESTS.length];apply()}}
 $('code').value=toCode(LOOK0);try{let t=localStorage.getItem('raid-hero');if(t)t=t.replace('"Хозяин Урны"','"Клоун Бублик"'); // прежнее имя по умолчанию
   if(t){t=t.replace(/^\s*вопросы\s*=.*$/m,'испытание = "разные"');if(!/^\s*испытание\s*=/m.test(t))t=t.trimEnd()+'\nиспытание = "разные"'}
   if(t&&parse(t).look)$('code').value=t}catch{}
-apply();$('code').oninput=apply;$('labOpen').onclick=()=>lab(true);$('labOk').onclick=()=>{if(apply())lab(false)};
-$('labReset').onclick=()=>{$('code').value=toCode(LOOK0);apply()};
-$('labRnd').onclick=()=>{const pick=l=>l[Math.random()*l.length|0],o={...look0};for(const k in PAL)if(k!=='кожа'&&k!=='глаза')o[k]=pick(Object.keys(PAL[k]));o.причёска=pick(HAIR);o.улыбка=pick([.5,1,1.5,2]);$('code').value=toCode(o);apply()};
+texts.hunter=toCode(LOOK2,LOOK2);try{const t=localStorage.getItem('raid-hero2');if(t&&parse(t,LOOK2).look)texts.hunter=t}catch{}
+texts.clean=$('code').value;pickTab('hunter');pickTab('clean');$('tab1').onclick=()=>pickTab('clean');$('tab2').onclick=()=>pickTab('hunter');$('code').oninput=apply;$('labOpen').onclick=()=>lab(true);$('labOk').onclick=()=>{if(apply())lab(false)};
+$('labReset').onclick=()=>{$('code').value=toCode(BASE[tab],BASE[tab]);apply()};
+$('labRnd').onclick=()=>{const pick=l=>l[Math.random()*l.length|0],o={...(tab==='clean'?look0:look2)};for(const k in PAL)if(k!=='кожа'&&k!=='глаза')o[k]=pick(Object.keys(PAL[k]));o.причёска=pick(HAIR);o.улыбка=pick([.5,1,1.5,2]);$('code').value=toCode(o,BASE[tab]);apply()};
 
 function pause(){if(active())open('Пауза','Продолжи бой или начни заново за любую роль.',true)}
 function finish(win){G.over=true;const s=Math.round(G.t);if(win&&!(log[G.role]<=s)){log[G.role]=s;try{localStorage.setItem('raid-proto',JSON.stringify(log))}catch{}}
-  const mine=G.role==='carrier'?[G.clean,G.hunter]:[G.me],sum=k=>mine.reduce((s,p)=>s+p[k],0),who=G.role==='carrier'?'Бойцы ушли':'Ты ушёл';
-  open(win?TITLE.clean+' и друзья победили!':'Группа пала',`Время: ${s} с. ${who} от опасных ударов: ${sum('sv')} из ${sum('thr')}. ${G.right?'Испытаний пройдено: '+G.right+'. ':''}Меток: ${G.placed}, ударов в трещину: ${G.cracks}. ${win?'Теперь попробуй другую роль и сравни, где интереснее.':'У босса осталось '+Math.ceil(G.boss.hp/CFG.boss.hp*100)+'% здоровья.'}`,false)}
+  const mine=G.role==='carrier'?[G.clean,G.hunter]:[G.me],sum=k=>mine.reduce((s,p)=>s+p[k],0),who='Уклонений';
+  open(win?TITLE.clean+', '+TITLE.hunter+' и '+TITLE.carrier+' победили!':'Группа пала',`Время: ${s} с. ${who} от опасных ударов: ${sum('sv')} из ${sum('thr')}. ${G.right?'Испытаний пройдено: '+G.right+'. ':''}Меток: ${G.placed}, ударов в трещину: ${G.cracks}. ${win?'Теперь попробуй другую роль и сравни, где интереснее.':'У босса осталось '+Math.ceil(G.boss.hp/CFG.boss.hp*100)+'% здоровья.'}`,false)}
 function begin(role){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();AC.resume()}catch{}
   for(const k in tapped)delete tapped[k];if(role)start(role);$('menu').hidden=true;$('hud').hidden=!!C;$('chal').hidden=!C;document.activeElement&&document.activeElement.blur();if(matchMedia('(pointer:fine)').matches)grab()}
 $('bClean').onclick=()=>begin('clean');$('bHunter').onclick=()=>begin('hunter');$('bCarrier').onclick=()=>begin('carrier');$('resume').onclick=()=>begin();$('pause').onclick=$('cpause').onclick=pause;results();
@@ -544,12 +556,13 @@ function draw(time,dt){
   const g=G,b=g.boss,sees=g.role==='carrier'&&!g.me.down;
   for(const p of g.team){const o=p.g;o.position.set(p.x,0,p.z);let d=p.face-o.rotation.y;d=Math.atan2(Math.sin(d),Math.cos(d));o.rotation.y+=d*Math.min(1,dt*14);
     o.body.rotation.x=p.down?-1.45:p.dashT>0?.45:0;o.body.position.x=o.body.position.z=0;o.body.position.y=p.down?.3:Math.abs(Math.sin(p.walk))*.1;
+    if(p.role==='hunter'){p.six=Math.max(0,(p.six||0)-dt);const cx=Math.cos(yaw),sz=-Math.sin(yaw);six.forEach((q,i)=>{const d=i?1:-1;q.visible=p.six>0;q.material.opacity=Math.min(1,p.six*3);q.position.set(p.x+cx*d*.95,3.5+(calm?0:Math.sin(p.six*13)*d*.45),p.z+sz*d*.95)})}
     const k=p.swing>0?p.swing/p.sw0:0;if(o.chain){o.chain.visible=k>.15&&p.role==='hunter';const L=Math.max(1,dist(p,b)-2);o.chain.scale.z=L;o.chain.position.z=L/2}
     o.arm.rotation.set(p.role!=='carrier'?(k?-1.6+(1-k)*2.4:-.5):(k?-.7:0),p.role==='clean'&&k?(k-.5)*1.6:0,0)}
   const live=g.atk.filter(a=>!a.done),w=live.length?1-live[0].t/live[0].w:0;
   bossG.position.set(b.x,Math.sin(time*1.3)*.12,b.z);bossG.rotation.y=b.face;b.hit=Math.max(0,(b.hit||0)-dt);
   head.position.x=b.hit?rnd(-.08,.08):0;head.rotation.x=-w*.45+b.slam*.5;eye.color.set(w>0?'#ff8a1e':'#2a1714');
-  const wink=(time%4.3)<.13?.15:1;for(const l of lids)l.forEach((e,n)=>e.scale.y=[.38,.27,.15,.065][n]*wink);
+  const wink=(time%4.3)<.13?.15:1;for(const d in DOLL)for(const l of DOLL[d].lids)l.forEach((e,n)=>e.scale.y=[.38,.27,.15,.065][n]*wink);
   const op=b.open>0;crackG.position.set(b.x,0,b.z);crackG.rotation.y=b.crack;crackG.visible=op||sees;crackG.sector.visible=op;crackM.opacity=op?.88+Math.sin(time*8)*.12:.5;sectorM.opacity=Math.min(1,b.open*2)*.4;
   bear.rotation.set(live.length?-w*.75:b.slam?b.slam*1.9:.12+Math.sin(time*1.6)*.08,-.25,-.12);
   for(const h of hands)h.position.set(h.s*(3.2-w*.7),3+w*4.6-b.slam*2.4+Math.sin(time*2+h.s)*.2,1.1+b.slam*1.4);
@@ -575,12 +588,12 @@ function frame(n){const dt=Math.min(.05,(n-last)/1000);last=n;
   if(C&&$('menu').hidden){stepChal(dt);if(C)drawChal(n/1000,dt);else draw(n/1000,dt)}
   else if(playing()){step(dt);if(G.over);else hud(dt);draw(n/1000,dt)}
   else{mt+=dt;draw(n/1000,dt);if(!G.t){const a=calm?.35:.35+Math.sin(mt*.12)*.3;cam.position.set(Math.sin(a)*15,3.2,Math.cos(a)*15);cam.lookAt(0,1.4,0)}}
-  if(!$('lab').hidden&&G){const g=G.clean.g,wide=innerWidth>700,D=wide?3.6:4.4;
+  if(!$('lab').hidden&&G){const g=heroes[tab],wide=innerWidth>700,D=wide?3.6:4.4;
     // герой крупным планом, лицом к камере, на пустом краю арены
     g.position.set(0,0,-15);g.body.rotation.x=0;g.body.position.y=0;const c=Math.PI+.6;
     g.rotation.y=c+(calm?0:Math.sin(n/1500)*.55);cam.position.set(Math.sin(c)*D,1.7,-15+Math.cos(c)*D);
     cam.lookAt(Math.cos(c)*(wide?-1.05:0),wide?1.25:.55,-15-Math.sin(c)*(wide?-1.05:0))}
-  heroes.clean.arm.visible=$('lab').hidden&&!C;if(!C||!$('menu').hidden)G.me.g.scale.setScalar(1);
+  heroes.clean.arm.visible=heroes.hunter.arm.visible=$('lab').hidden&&!C;if(C||!$('lab').hidden){heroes.hunter.chain.visible=false;for(const q of six)q.visible=false}if(!C||!$('menu').hidden)G.me.g.scale.setScalar(1);
   renderer.render(scene,cam);requestAnimationFrame(frame)}
 requestAnimationFrame(frame);
 window.proto={CFG,start,step,openChal,stepChal,get C(){return C},get G(){return G},setLook(y,p){yaw=y;pitch=p}}; // для настройки и проверки из консоли
