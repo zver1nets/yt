@@ -103,7 +103,7 @@ const CFG={
   hunter:{hp:90,hit:7,hitEvery:.5,crack:3,lunge:67,lungeCd:7,reach:10.5,smoke:4,smokeCd:14},
   carrier:{crackLife:7,crackCd:10,hp:80,heal:25,healCd:9,healRange:14,charges:2,recharge:4.5,markLife:3.4},
   revive:{range:3,time:2.2,hp:.5,count:3},
-  boss:{arc:.65,hp:3300,damage:42,windup:[3,2.5],gap:[2,1.3],fakeChance:.3,doubleChance:.4,ring:8,circle:5.2,lane:6},
+  boss:{walk:2.6,run:5.6,roam:11,runEvery:[6,10],arc:.65,hp:3300,damage:42,windup:[3,2.5],gap:[2,1.3],fakeChance:.3,doubleChance:.4,ring:8,circle:5.2,lane:6},
   flash:.3 /* за сколько секунд до удара зону видят все */
 };
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -153,14 +153,14 @@ function makeHero(role){
   else{mesh(new T.CylinderGeometry(.04,.04,2.3,6),mat('#6d4a32'),0,-.1,.35,g.arm);mesh(new T.SphereGeometry(.17,8,8),glow('#ff8a5c'),0,1.15,.35,g.arm,false)}
   scene.add(g);return g}
 
-const bossG=new T.Group();scene.add(bossG);
+const bossG=new T.Group(),shoes=[];bossG.rotation.order='YXZ';scene.add(bossG);
 // босс: цирковой клоун с плюшевым мишкой
 const eye=glow('#2a1714'),toy=(color,e=.12)=>new T.MeshStandardMaterial({color,roughness:.8,emissive:color,emissiveIntensity:e});
 const ball=(p,x,y,z,rx,ry,rz,m)=>{const o=mesh(new T.SphereGeometry(1,20,16),m,x,y,z,p);o.scale.set(rx,ry,rz);return o};
 const cRed=toy('#d9302c'),cYel=toy('#f7bd2e'),cBlu=toy('#2f6fd0'),cWht=toy('#fff4e6',.22),cOrg=toy('#f2701d'),cPnk=toy('#f58aa6'),cBlk=glow('#2a1714');
 {const prof=[[2.3,.35],[2.5,1],[2.35,2],[1.75,3.4],[1.35,4.3],[.7,4.9]].map(p=>new T.Vector2(...p));
  for(let i=0;i<12;i++)mesh(new T.LatheGeometry(prof,4,i*Math.PI/6,Math.PI/6+.01),i%2?cYel:cBlu,0,0,0,bossG);
- for(const s of [-1,1])ball(bossG,s*1.15,.4,1.9,.8,.42,1.25,cRed);
+ for(const s of [-1,1])shoes.push(ball(bossG,s*1.15,.4,1.9,.8,.42,1.25,cRed));
  for(let i=0;i<14;i++){const a=i/14*6.283;ball(bossG,Math.cos(a)*1.25,4.65,Math.sin(a)*1.25,.45,.24,.45,i%2?cWht:cRed)}
  for(const [y,z] of [[3.7,1.7],[2.7,2.15],[1.7,2.5]])ball(bossG,0,y,z,.3,.3,.24,cRed)}
 const head=new T.Group();head.position.set(0,5.95,.25);bossG.add(head);
@@ -271,7 +271,7 @@ function start(role){
   if(G){for(const a of G.atk)scene.remove(a.g);for(const m of G.marks)scene.remove(m.g)}
   const clean=hero('clean',-2.4,12),hunter=hero('hunter',0,13),carrier=hero('carrier',2.4,14),team=[clean,hunter,carrier],me=team.find(p=>p.role===role);
   G={role,clean,hunter,carrier,team,me,bots:team.filter(p=>p!==me),t:0,over:false,auto:false,
-    boss:{x:0,z:0,hp:CFG.boss.hp,max2:CFG.boss.hp/2,face:0,wait:3,slam:0,crack:rnd(-1.2,1.2),open:0},atk:[],marks:[],revives:CFG.revive.count,hits:0,placed:0,cracks:0,shield:0,qWait:0,right:0,say:'',sayT:0};
+    boss:{x:0,z:0,hp:CFG.boss.hp,max2:CFG.boss.hp/2,face:0,wait:3,slam:0,step:0,mv:0,fast:0,runIn:5,to:null,runT:0,crack:rnd(-1.2,1.2),open:0},atk:[],marks:[],revives:CFG.revive.count,hits:0,placed:0,cracks:0,shield:0,qWait:0,right:0,say:'',sayT:0};
   yaw=0;pitch=role==='clean'?.3:.34;
   [me,...G.bots].forEach((p,i)=>$('n'+i).textContent=i?TITLE[p.role]+' (бот)':'Ты, '+TITLE[p.role]);
   say({clean:'Бей босса. Когда загорится столб света, беги к нему.',hunter:'Жди золотой сектор и бей из него. Столб света: беги туда.',carrier:'Красные зоны видишь только ты. Свет: где безопасно. F: трещина для Охотника.'}[role],5);
@@ -303,12 +303,21 @@ function hurt(p,a){if(p.down||p===G.me&&G.shield>0)return;p.hp-=CFG.boss.damage;
 function stepBoss(dt){
   const b=G.boss,ph=b.hp<CFG.boss.hp/2?1:0;if(b.open>0){b.open-=dt;if(b.open<=0)b.crack=Math.atan2(G.hunter.x-b.x,G.hunter.z-b.z)+rnd(-1.7,1.7)}b.slam=Math.max(0,b.slam-dt*2.5);
   if(ph&&!b.ph){b.ph=1;say(G.role==='carrier'?'Босс лжёт тебе: бледно-голубые видения ненастоящие':'Босс разъярён: удары идут парами',4)}
+  let moving=false;const done=()=>{b.mv+=((moving?1:0)-b.mv)*Math.min(1,dt*8)};
   if(!G.atk.some(a=>!a.done)){
-    const p=G.team.find(p=>!p.down)||G.clean,dx=p.x-b.x,dz=p.z-b.z,d=hyp(dx,dz);let da=Math.atan2(dx,dz)-b.face;da=Math.atan2(Math.sin(da),Math.cos(da));b.face+=clamp(da,-1.6*dt,1.6*dt);
-    if(d>5&&hyp(b.x,b.z)<9||d>5&&(b.x*dx+b.z*dz)<0){b.x+=dx/d*1.7*dt;b.z+=dz/d*1.7*dt}
+    // ходит за героями, а время от времени убегает, и его надо догонять
+    const B=CFG.boss,near=near1(b,G.team.filter(p=>!p.down))||G.clean;b.runIn-=dt;
+    if(!b.to&&b.runIn<=0){let q,n=0;do{const a=rnd(0,6.283),l=rnd(3,B.roam);q={x:Math.cos(a)*l,z:Math.sin(a)*l}}while(dist(b,q)<8&&++n<40);
+      b.to=q;b.runT=3;tone(520,.12,'square',.05,0,700);setTimeout(()=>tone(700,.16,'square',.05,0,980),130);if(G.sayT<=0)say(look0.босс+' убегает! Догоняй!',1.6)}
+    const goal=b.to||near,dx=goal.x-b.x,dz=goal.z-b.z,d=hyp(dx,dz)||.01;let da=Math.atan2(dx,dz)-b.face;da=Math.atan2(Math.sin(da),Math.cos(da));const tr=(b.to?6:2.2)*dt;b.face+=clamp(da,-tr,tr);
+    const go1=b.to?d>.5:d>4.8,sp=Math.min(6.4,(b.to?B.run:B.walk)*look0.скорость);moving=go1;b.fast+=((b.to?1:0)-b.fast)*Math.min(1,dt*6);
+    if(go1){const m=Math.min(sp*dt,d);b.x+=dx/d*m;b.z+=dz/d*m;const l=hyp(b.x,b.z);if(l>B.roam){b.x*=B.roam/l;b.z*=B.roam/l}
+      const was=Math.floor(b.step/Math.PI);b.step+=m*(b.to?1.7:1.5);if(Math.floor(b.step/Math.PI)!==was)tone(b.to?240:150,.07,'sine',.05,0,90)}
+    if(b.to){b.runT-=dt;if(!go1||b.runT<=0){b.to=null;b.runIn=rnd(...B.runEvery);b.wait=Math.max(b.wait,.5)}return done()}
     b.wait-=dt;if(b.wait<=0){b.wait=CFG.boss.gap[ph]*rnd(.8,1.3);spawn();
       if(ph&&Math.random()<CFG.boss.doubleChance)spawn(1.1);else if(ph&&Math.random()<CFG.boss.fakeChance)spawn(0,true);
       tone(70,.9,'sawtooth',.07,0,110)}}
+  done();
   for(const a of G.atk){
     if(a.done){a.done+=dt;continue}
     a.t-=dt;a.seen+=dt;
@@ -392,7 +401,7 @@ function botCarrier(p){const b=G.boss,i={mx:0,mz:0},fr=G.team.filter(q=>q!==p&&!
   if(!live.length&&!(p.cd.d>0)&&!G.hunter.down&&G.t>2&&!p.held.d){i.d=true;if(G.role==='hunter')say('Трещина! Бей из золотого сектора!',1.8)}
   const res=rescue(p);if(res)return{...i,...res};
   if((fr.some(q=>q.hp<q.max-30&&dist(p,q)<13)||p.hp<p.max-24)&&!(p.cd.c>0)&&!p.held.c)i.c=true;
-  const dx=p.x-b.x,dz=p.z-b.z,d=hyp(dx,dz)||1;if(d<9.5||d>13)Object.assign(i,go(p,b.x+dx/d*11,b.z+dz/d*11,.8));return i}
+  let dx=p.x-b.x,dz=p.z-b.z,d=hyp(dx,dz)||1;if(hyp(b.x+dx/d*11,b.z+dz/d*11)>CFG.arena-1){dx=-b.x;dz=-b.z;d=hyp(dx,dz)||1}if(dist(p,b)<9.5||dist(p,b)>13)Object.assign(i,go(p,b.x+dx/d*11,b.z+dz/d*11,.8));return i}
 const bot=p=>({clean:botClean,hunter:botHunter,carrier:botCarrier})[p.role](p);
 
 /* ---------- Ввод ---------- */
@@ -560,12 +569,14 @@ function draw(time,dt){
     const k=p.swing>0?p.swing/p.sw0:0;if(o.chain){o.chain.visible=k>.15&&p.role==='hunter';const L=Math.max(1,dist(p,b)-2);o.chain.scale.z=L;o.chain.position.z=L/2}
     o.arm.rotation.set(p.role!=='carrier'?(k?-1.6+(1-k)*2.4:-.5):(k?-.7:0),p.role==='clean'&&k?(k-.5)*1.6:0,0)}
   const live=g.atk.filter(a=>!a.done),w=live.length?1-live[0].t/live[0].w:0;
-  bossG.position.set(b.x,Math.sin(time*1.3)*.12,b.z);bossG.rotation.y=b.face;b.hit=Math.max(0,(b.hit||0)-dt);
+  const mv=b.mv,fs=b.fast*mv,ph=b.step;
+  bossG.position.set(b.x,Math.sin(time*1.3)*.12*(1-mv)+Math.abs(Math.sin(ph))*(.22+fs*.35)*mv,b.z);bossG.rotation.set(fs*.16,b.face,calm?0:Math.sin(ph)*(.1+fs*.05)*mv);
+  shoes.forEach((o,i)=>{const a=ph+i*Math.PI;o.position.z=1.9+Math.cos(a)*(.7+fs*.5)*mv;o.position.y=.4+Math.max(0,-Math.sin(a))*(.5+fs*.5)*mv;o.rotation.x=-Math.max(0,-Math.sin(a))*.5*mv});b.hit=Math.max(0,(b.hit||0)-dt);
   head.position.x=b.hit?rnd(-.08,.08):0;head.rotation.x=-w*.45+b.slam*.5;eye.color.set(w>0?'#ff8a1e':'#2a1714');
   const wink=(time%4.3)<.13?.15:1;for(const d in DOLL)for(const l of DOLL[d].lids)l.forEach((e,n)=>e.scale.y=[.38,.27,.15,.065][n]*wink);
   const op=b.open>0;crackG.position.set(b.x,0,b.z);crackG.rotation.y=b.crack;crackG.visible=op||sees;crackG.sector.visible=op;crackM.opacity=op?.88+Math.sin(time*8)*.12:.5;sectorM.opacity=Math.min(1,b.open*2)*.4;
   bear.rotation.set(live.length?-w*.75:b.slam?b.slam*1.9:.12+Math.sin(time*1.6)*.08,-.25,-.12);
-  for(const h of hands)h.position.set(h.s*(3.2-w*.7),3+w*4.6-b.slam*2.4+Math.sin(time*2+h.s)*.2,1.1+b.slam*1.4);
+  for(const h of hands)h.position.set(h.s*(3.2-w*.7),3+w*4.6-b.slam*2.4+Math.sin(time*2+h.s)*.2+Math.abs(Math.sin(ph))*fs*.8,1.1+b.slam*1.4+Math.sin(ph)*h.s*(.5+fs*.6)*mv);
   for(const a of g.atk){let o=0;const pr=1-a.t/a.w;
     if(a.done)o=a.fake?0:.85*(1-a.done/.35);else if(sees)o=a.fake?.2+Math.abs(Math.sin(time*17))*.22:.3+pr*.45;else if(a.t<CFG.flash&&!a.fake)o=.5;
     a.m.opacity=o;a.g.visible=o>0}
